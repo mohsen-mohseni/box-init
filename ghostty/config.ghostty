@@ -26,3 +26,8 @@ confirm-close-surface = false
 mouse-hide-while-typing = true
 scrollback-limit = 100000
 working-directory = home
+
+# Free Ctrl+Shift+E / Ctrl+Shift+F so Neovim gets them
+# (Neovim: search files / search in files)
+keybind = ctrl+shift+e=unbind
+keybind = ctrl+shift+f=unbind
