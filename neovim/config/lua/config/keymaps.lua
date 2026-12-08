@@ -18,9 +18,26 @@ map("n", "<C-A-Right>", "<C-i>", { desc = "Navigate Forward" })
 map("n", "<A-Left>", "<C-o>", { desc = "Navigate Back" })
 map("n", "<A-Right>", "<C-i>", { desc = "Navigate Forward" })
 
+-- Shift + Left/Right -> Navigate Back / Forward (normal mode only)
+map("n", "<S-Left>", "<C-o>", { desc = "Navigate Back" })
+map("n", "<S-Right>", "<C-i>", { desc = "Navigate Forward" })
+
 -- Mouse side buttons (Back / Forward)
 map("n", "<X1Mouse>", "<C-o>", { desc = "Navigate Back (Mouse)" })
 map("n", "<X2Mouse>", "<C-i>", { desc = "Navigate Forward (Mouse)" })
+
+-- ============================================================
+-- PyCharm-like Search
+-- Ctrl+Shift+<key> needs a terminal that reports it separately from
+-- Ctrl+<key> (Ghostty, kitty, WezTerm). The <leader> keys always work.
+-- ============================================================
+map({ "n", "i" }, "<C-S-e>", function()
+  LazyVim.pick("files")()
+end, { desc = "Search Files" })
+
+map({ "n", "i" }, "<C-S-f>", function()
+  LazyVim.pick("live_grep")()
+end, { desc = "Search in Files (Grep)" })
 
 -- Call Hierarchy (Incoming & Outgoing calls for Django models/services)
 map("n", "<leader>ci", function()

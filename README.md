@@ -72,7 +72,7 @@ Shortcuts marked **custom** are defined in this repo (`neovim/config/lua/config/
 | Incoming calls (who calls this?) | `<leader>ci` | custom | `Ctrl + Alt + H` |
 | Outgoing calls (what does this call?) | `<leader>co` | custom | Call Hierarchy |
 | Navigate back / forward | `Ctrl + Alt + Left/Right` | custom | `Ctrl + Alt + Left/Right` |
-| Navigate back / forward (fallback) | `Alt + Left/Right` | custom | — |
+| Navigate back / forward (fallback) | `Alt + Left/Right` / `Shift + Left/Right` | custom | — |
 | Navigate back / forward with the mouse | Mouse side buttons | custom | Mouse side buttons |
 | Navigate back / forward (Vim native) | `Ctrl + o` / `Ctrl + i` | Neovim | — |
 
@@ -84,11 +84,13 @@ Every jump (`gd`, `gr`, picking a result from search or from the call hierarchy 
 
 | Action | Shortcut | Source | PyCharm equivalent |
 | :--- | :--- | :--- | :--- |
-| Find file in project | `<leader><space>` | LazyVim | `Shift + Shift` |
-| Search text in project (live grep) | `<leader>/` | LazyVim | `Ctrl + Shift + F` |
+| Find file in project | `Ctrl + Shift + E` or `<leader><space>` | custom / LazyVim | `Shift + Shift` |
+| Search text in project (live grep) | `Ctrl + Shift + F` or `<leader>/` | custom / LazyVim | `Ctrl + Shift + F` |
 | Symbols in current file | `<leader>ss` | LazyVim | `Ctrl + F12` |
 | Symbols in whole project | `<leader>sS` | LazyVim | `Ctrl + Alt + Shift + N` |
 | Toggle file tree (Neo-tree) | `<leader>e` | LazyVim | `Alt + 1` |
+
+> **Note:** `Ctrl + Shift + <key>` only reaches Neovim in terminals that can tell it apart from `Ctrl + <key>`, such as Ghostty, kitty or WezTerm. The [`ghostty/`](./ghostty) config frees these two keys for Neovim. In other terminals, use the `<leader>` shortcuts.
 
 ### Python
 
