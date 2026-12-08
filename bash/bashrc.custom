@@ -1,0 +1,46 @@
+# ============================================================
+# dev-kit: Custom Bash Configuration
+# ============================================================
+
+# Ensure user local binaries are in PATH
+export PATH="$HOME/.local/bin:$PATH"
+
+# Colors & UI
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias diff='diff --color=auto'
+
+# Tools & Shortcuts
+[ -f "/usr/local/bin/cursor.AppImage" ] && alias cursor='/usr/local/bin/cursor.AppImage --no-sandbox'
+[ -f "$HOME/.local/bin/cursor.AppImage" ] && alias cursor='$HOME/.local/bin/cursor.AppImage --no-sandbox'
+alias gpush='git push origin $(git branch --show-current)'
+[ -f "/usr/games/pipes" ] && alias pipe='/usr/games/pipes -p 8 -R'
+
+# Git global color
+if command -v git >/dev/null 2>&1; then
+    git config --global color.ui auto
+fi
+
+# Kubectl completion (only if kubectl is installed)
+if command -v kubectl >/dev/null 2>&1; then
+    source <(kubectl completion bash)
+fi
+
+# NVM (Node Version Manager)
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+
+# Clean & High-Contrast Prompt (user@host:path$)
+PS1='\[\e[1;36m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+
+# JetBrains VM options if present
+___MY_VMOPTIONS_SHELL_FILE="${HOME}/.jetbrains.vmoptions.sh"
+if [ -f "${___MY_VMOPTIONS_SHELL_FILE}" ]; then
+    . "${___MY_VMOPTIONS_SHELL_FILE}"
+fi
+
+# Load ble.sh (Ghost Autosuggestion) if installed
+if [[ $- == *i* ]] && [ -f "$HOME/.local/share/blesh/ble.sh" ]; then
+    source "$HOME/.local/share/blesh/ble.sh"
+fi

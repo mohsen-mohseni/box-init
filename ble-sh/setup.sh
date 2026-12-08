@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> Setting up ble.sh (Pre-built official release, Rootless)..."
+
+for cmd in curl tar xz; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "❌ Error: '$cmd' is required. Please install it first."
+        exit 1
+    fi
+done
+
+INSTALL_DIR="$HOME/.local/share/blesh"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+DOWNLOAD_URL=$(curl -fsSL https://api.github.com/repos/akinomyoga/ble.sh/releases/latest \
+    | grep -oE 'https://github.com/akinomyoga/ble\.sh/releases/download/[^"]+\.tar\.xz' \
+    | head -n 1)
+
+if [[ -z "$DOWNLOAD_URL" ]]; then
+    echo "❌ Error: Could not resolve latest ble.sh release URL from GitHub."
+    exit 1
+fi
+
+echo "==> Downloading: $DOWNLOAD_URL"
+curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/blesh.tar.xz"
+
+echo "==> Extracting to $INSTALL_DIR..."
+rm -rf "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR"
+tar -xJf "$TMP_DIR/blesh.tar.xz" -C "$INSTALL_DIR" --strip-components=1
+
+BLERC="$HOME/.blerc"
+touch "$BLERC"
+if ! grep -Fq "ble-face auto_complete=" "$BLERC"; then
+    echo "ble-face auto_complete=fg=242" >> "$BLERC"
+fi
+
+echo "✅ ble.sh installed cleanly in $INSTALL_DIR (No sudo used)."
+echo "ℹ️  Make sure you also run the 'bash' module setup so ~/.bashrc loads it."
