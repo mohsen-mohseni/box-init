@@ -28,17 +28,35 @@ scrollback-limit = 100000
 working-directory = home
 
 # ------------------------------------------------------------
-# Pass PyCharm-style shortcuts through to Neovim
+# PyCharm-style shortcuts for Neovim
+# Ghostty's own actions on these keys move to Ctrl+Alt+Shift+<same key>,
+# so nothing is lost. Every Ghostty action is also in the command
+# palette: Ctrl+Shift+P.
 # (see neovim/config/lua/config/keymaps.lua)
 # ------------------------------------------------------------
-keybind = ctrl+shift+a=unbind
-keybind = ctrl+shift+b=unbind
+
+# Ctrl+Shift+E: Neovim "Recent Locations" | Ghostty new split below
 keybind = ctrl+shift+e=unbind
+keybind = ctrl+alt+shift+e=new_split:down
+
+# Ctrl+Shift+F: Neovim "Find in Files" | Ghostty search
 keybind = ctrl+shift+f=unbind
+keybind = ctrl+alt+shift+f=start_search
+
+# Ctrl+Shift+A: Neovim "Find Action" | Ghostty select all
+keybind = ctrl+shift+a=unbind
+keybind = ctrl+alt+shift+a=select_all
+
+# Ctrl+Shift+J: Neovim "Join Lines" | Ghostty save scrollback to file
 keybind = ctrl+shift+j=unbind
+keybind = ctrl+alt+shift+j=write_screen_file:paste
+
+# Ctrl+Shift+N: Neovim "Go to File" | Ghostty new window (use the palette;
+# Ctrl+Alt+Shift+N is Neovim "Go to Symbol")
 keybind = ctrl+shift+n=unbind
-keybind = ctrl+shift+r=unbind
-keybind = ctrl+shift+z=unbind
+
+# Alt+1/5/6/9: Neovim tool windows | Ghostty go to tab
+# Switch tabs with Ctrl+Tab, Ctrl+Shift+Tab or Ctrl+Shift+Left/Right instead.
 keybind = alt+1=unbind
 keybind = alt+5=unbind
 keybind = alt+6=unbind
