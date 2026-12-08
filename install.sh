@@ -4,7 +4,7 @@ set -euo pipefail
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=========================================="
-echo "   🚀 Setting up dev-kit environment"
+echo "   🚀 Setting up box-init environment"
 echo "=========================================="
 
 MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome")

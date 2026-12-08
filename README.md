@@ -1,4 +1,4 @@
-# 🛠️ dev-kit
+# 🛠️ box-init
 
 A modular, safe and idempotent collection of my development environment configs and tools for **Ubuntu**.
 Built for quickly bootstrapping virtual machines (VMs) and fresh systems, with a focus on **running without `sudo` (rootless)** and using official sources and offline assets.
@@ -45,8 +45,8 @@ sudo apt install -y pipes-sh cava
 ## 🚀 Usage
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dev-kit.git ~/.dev-kit
-cd ~/.dev-kit
+git clone https://github.com/mohsen-mohseni/box-init.git ~/.box-init
+cd ~/.box-init
 chmod +x install.sh */setup.sh
 ./install.sh
 ```

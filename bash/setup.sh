@@ -12,7 +12,7 @@ cp "$SCRIPT_DIR/bashrc.custom" "$TARGET_FILE"
 if ! grep -Fq "source \"$TARGET_FILE\"" "$BASHRC" 2>/dev/null; then
     {
         echo ""
-        echo "# Load dev-kit custom settings"
+        echo "# Load box-init custom settings"
         echo "[ -f \"$TARGET_FILE\" ] && source \"$TARGET_FILE\""
     } >> "$BASHRC"
     echo "✅ Added source hook to $BASHRC"
