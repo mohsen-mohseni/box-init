@@ -1,16 +1,31 @@
 # 🖥️ Ghostty Terminal Setup
 
-نصب و پیکربندی ترمینال سریع **Ghostty** مخصوص توسعه بک‌اند و کارهای SRE.
+Installs and configures the fast **Ghostty** terminal for backend development and SRE work.
 
-## ✨ خروجی و ویژگی‌های محیط
-* **تم و فونت:** تم **Monokai Pro** همراه با فونت **JetBrains Mono** (سایز 12) و مکان‌نمای بلوکی ثابت (بدون چشمک زدن).
-* **مناسب لاگ‌های طولانی:** حافظه اسکرول‌بک `100,000` خطی برای بررسی خروجی‌های `kubectl`، `docker` و `journalctl`.
-* **ابعاد بهینه:** باز شدن پنجره با سایز `170x50` در مسیر `HOME` و بسته شدن تب‌ها بدون پیام تایید اضافه.
+## ✨ Features
+* **Theme and font:** **Monokai Pro** theme with **JetBrains Mono** (size 12) and a steady, non-blinking block cursor.
+* **Long logs:** `100,000` lines of scrollback for reviewing `kubectl`, `docker` and `journalctl` output.
+* **Sensible window:** opens at `170x50` in `HOME`, and closes tabs without an extra confirmation prompt.
+* **PyCharm-style Neovim shortcuts:** frees the keys the [`neovim/`](../neovim) module uses and moves Ghostty's own actions on them to `Ctrl + Alt + Shift + <same key>`:
 
-## ⚙️ نحوه نصب
-* فایل کانفیگ همیشه در مسیر `~/.config/ghostty/config` قرار می‌گیرد.
-* در سیستم‌های دارای محیط گرافیکی، آخرین نسخه رسمی به صورت بدون `sudo` در `~/.local/bin/ghostty` نصب می‌شود و در سرورهای بدون گرافیک (Headless VM) به صورت هوشمند از نصب باینری گرافیکی صرف‌نظر می‌کند.
+  | Key | Neovim | Ghostty action moved to |
+  | :--- | :--- | :--- |
+  | `Ctrl + Shift + E` | Recent Locations | `Ctrl + Alt + Shift + E` (new split below) |
+  | `Ctrl + Shift + F` | Find in Files | `Ctrl + Alt + Shift + F` (search) |
+  | `Ctrl + Shift + A` | Find Action | `Ctrl + Alt + Shift + A` (select all) |
+  | `Ctrl + Shift + J` | Join Lines | `Ctrl + Alt + Shift + J` (save scrollback to file) |
+  | `Ctrl + Shift + N` | Go to File | new window: use the command palette |
+  | `Alt + 1 / 5 / 6 / 9` | Tool windows | switch tabs with `Ctrl + Tab` or `Ctrl + Shift + Left/Right` |
+
+  Every Ghostty action is also available from the command palette, `Ctrl + Shift + P`.
+
+## ⚙️ Installation
+* The config is always placed at `~/.config/ghostty/config` (any existing config is backed up first).
+* On systems with a graphical desktop, the latest official release is installed without `sudo` into `~/.local/bin/ghostty`. On headless servers/VMs, the GUI binary is skipped automatically.
+* Install it on the machine you type on. When you SSH into a server, the keys are handled by your local terminal.
 
 ```bash
 ./setup.sh
 ```
+
+Restart Ghostty after installing. If it reports a config error, run `ghostty +validate-config`.

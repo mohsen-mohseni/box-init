@@ -1,12 +1,12 @@
 # 🖥️ Ubuntu Desktop & Dual-Monitor Setup
 
-ابزارهای کاربردی برای محیط گرافیکی GNOME و مدیریت پنجره‌ها در حالت دو مانیتوره بدون نیاز به `sudo`.
+Tools for the GNOME desktop and for managing windows on a dual-monitor setup, with no `sudo` required.
 
-## ✨ خروجی و ویژگی‌های محیط
-* **مدیریت هوشمند `Alt + Tab`:** نصب و فعال‌سازی خودکار افزونه **Advanced Alt-Tab Window Switcher (AATWS)** از API رسمی GNOME در مسیر کاربر (`~/.local/share/gnome-shell/extensions`) برای جداسازی پنجره‌های هر مانیتور هنگام سوییچ کردن.
-* **انیمیشن‌های اختیاری ترمینال:** در صورت نصب بسته‌های `pipes-sh` و `cava` (ذکر شده در پیش‌نیازهای ریشه)، دستورات `/usr/games/pipes` (یا `pipe`) و `cava` قابل اجرا خواهند بود.
+## ✨ Features
+* **Smart `Alt + Tab`:** installs and enables the **Advanced Alt-Tab Window Switcher (AATWS)** extension from the official GNOME API into the user directory (`~/.local/share/gnome-shell/extensions`), so switching only cycles through the windows on the current monitor.
+* **Optional terminal animations:** if the `pipes-sh` and `cava` packages are installed (see the prerequisites in the root README), the `/usr/games/pipes` (or `pipe`) and `cava` commands are available.
 
-## ⚙️ نحوه نصب
+## ⚙️ Installation
 ```bash
 ./setup.sh
 ```
