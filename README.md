@@ -61,7 +61,7 @@ The [`neovim/`](./neovim) module is built on [LazyVim](https://www.lazyvim.org/)
 All mappings live in [`neovim/config/lua/config/keymaps.lua`](./neovim/config/lua/config/keymaps.lua).
 The **Leader** key is `<Space>`; press it and wait for a popup listing every LazyVim mapping.
 
-> **Terminal requirements:** `Ctrl + Shift + <key>`, `Ctrl + Alt + <digit>` and `Shift + Enter` only reach Neovim in terminals that support the kitty keyboard protocol, such as **Ghostty**, kitty or WezTerm (GNOME Terminal does not). The [`ghostty/`](./ghostty) config frees these keys for Neovim; install it on the machine you type on, not only on the server you SSH into.
+> **Terminal requirements:** `Ctrl + Shift + <key>`, `Ctrl + Alt + <digit>` and `Shift + Enter` only reach Neovim in terminals that support the kitty keyboard protocol, such as **Ghostty**, kitty or WezTerm (GNOME Terminal does not). The [`ghostty/`](./ghostty) config frees these keys for Neovim and moves Ghostty's own actions to `Ctrl + Alt + Shift + <same key>` (for example, new split below: `Ctrl + Alt + Shift + E`, search: `Ctrl + Alt + Shift + F`); every Ghostty action is also in its command palette, `Ctrl + Shift + P`. Install it on the machine you type on, not only on the server you SSH into.
 
 ### Navigation
 
