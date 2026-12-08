@@ -27,7 +27,19 @@ mouse-hide-while-typing = true
 scrollback-limit = 100000
 working-directory = home
 
-# Free Ctrl+Shift+E / Ctrl+Shift+F so Neovim gets them
-# (Neovim: search files / search in files)
+# ------------------------------------------------------------
+# Pass PyCharm-style shortcuts through to Neovim
+# (see neovim/config/lua/config/keymaps.lua)
+# ------------------------------------------------------------
+keybind = ctrl+shift+a=unbind
+keybind = ctrl+shift+b=unbind
 keybind = ctrl+shift+e=unbind
 keybind = ctrl+shift+f=unbind
+keybind = ctrl+shift+j=unbind
+keybind = ctrl+shift+n=unbind
+keybind = ctrl+shift+r=unbind
+keybind = ctrl+shift+z=unbind
+keybind = alt+1=unbind
+keybind = alt+5=unbind
+keybind = alt+6=unbind
+keybind = alt+9=unbind
