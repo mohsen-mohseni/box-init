@@ -1,47 +1,48 @@
 # 🛠️ dev-kit
 
-مجموعه‌ای ماژولار، ایمن و قابل تکرار (Idempotent) از تنظیمات و ابزارهای محیط توسعه من برای **Ubuntu**.
-طراحی شده برای راه‌اندازی سریع روی ماشین‌های مجازی (VM) و سیستم‌های جدید، با اولویت **اجرای بدون دسترسی `sudo` (Rootless)** و استفاده از منابع رسمی و آفلاین.
+A modular, safe and idempotent collection of my development environment configs and tools for **Ubuntu**.
+Built for quickly bootstrapping virtual machines (VMs) and fresh systems, with a focus on **running without `sudo` (rootless)** and using official sources and offline assets.
 
 ---
 
-## 📋 پیش‌نیازها (Prerequisites)
+## 📋 Prerequisites
 
-اسکریپت‌ها طوری نوشته شده‌اند که بدون دسترسی `root` کار کنند و فایل‌ها را در `$HOME`، `~/.local` و `~/.config` قرار دهند.
+The scripts are written to work without `root` access and place files under `$HOME`, `~/.local` and `~/.config`.
 
-### ۱. پیش‌نیازهای پایه (موجود در اکثر نصب‌های Ubuntu)
-این ابزارها برای دریافت و استخراج فایل‌ها از گیت‌هاب رسمی لازم هستند:
-* `bash` (نسخه 4.0 به بالا)
+### 1. Base prerequisites (present on most Ubuntu installs)
+These tools are needed to download and extract files from official GitHub releases:
+* `bash` (version 4.0 or newer)
 * `curl`
-* `tar` و `xz-utils`
+* `tar` and `xz-utils`
 * `git`
 
-در صورتی که روی یک VM خام هستید و دسترسی `sudo` دارید، می‌توانید همه را یکجا نصب کنید:
+If you are on a bare VM and have `sudo` access, you can install them all at once:
 ```bash
 sudo apt update && sudo apt install -y curl git tar xz-utils vim
 ```
 
-### ۲. پیش‌نیازهای اختیاری (فقط برای محیط‌های دسکتاپ)
-اگر این ریپو را روی **لپ‌تاپ/دسکتاپ** (و نه سرور/VM بدون گرافیک) اجرا می‌کنید و می‌خواهید انیمیشن‌های ترمینال را داشته باشید:
+### 2. Optional prerequisites (desktop environments only)
+If you run this repo on a **laptop/desktop** (not a headless server/VM) and want the terminal animations:
 ```bash
 sudo apt install -y pipes-sh cava
 ```
 
 ---
 
-## 📦 ماژول‌ها
+## 📦 Modules
 
-| ماژول | کاربرد | نحوه نصب و منبع | نیاز به `sudo` |
+| Module | Purpose | Install method & source | Needs `sudo` |
 | :--- | :--- | :--- | :---: |
-| [`bash/`](./bash) | پرامپت خوانا، رنگ‌بندی دستورات، Aliasها و Completionها | کپی مستقیم در `$HOME` | ❌ خیر |
-| [`ble-sh/`](./ble-sh) | پیشنهاد خودکار دستورات در Bash (Ghost Autosuggestion) | دانلود باینری از **GitHub Releases** رسمی | ❌ خیر |
-| [`vim/`](./vim) | پیکربندی Vim همراه با تم **Molokai** و نوار وضعیت سفارشی | فایل‌های تم و کانفیگ همراه ماژول (آفلاین) | ❌ خیر |
-| [`ghostty/`](./ghostty) | ترمینال سریع Ghostty با تم Monokai Pro و اسکرول‌بک 100k | دانلود از **GitHub Releases** رسمی به `~/.local/bin` | ❌ خیر |
-| [`desktop-gnome/`](./desktop-gnome) | مدیریت Alt+Tab دو مانیتوره (AATWS) | نصب مستقیم از **GNOME Extensions API** رسمی | ❌ خیر |
+| [`bash/`](./bash) | Readable prompt, command highlighting, aliases and completions | Copied directly into `$HOME` | ❌ No |
+| [`ble-sh/`](./ble-sh) | Command autosuggestions in Bash (ghost autosuggestion) | Binary downloaded from official **GitHub Releases** | ❌ No |
+| [`vim/`](./vim) | Vim config with the **Molokai** theme and a custom status line | Theme and config files shipped with the module (offline) | ❌ No |
+| [`neovim/`](./neovim) | LazyVim-based IDE for Python/Django with Monokai Pro, Git diff review and debugger | Official Neovim, `ripgrep`, `fd` and `tree-sitter` binaries from **GitHub Releases** into `~/.local/bin` | ❌ No |
+| [`ghostty/`](./ghostty) | Fast Ghostty terminal with the Monokai Pro theme and 100k scrollback | Downloaded from official **GitHub Releases** into `~/.local/bin` | ❌ No |
+| [`desktop-gnome/`](./desktop-gnome) | Dual-monitor Alt+Tab management (AATWS) | Installed directly from the official **GNOME Extensions API** | ❌ No |
 
 ---
 
-## 🚀 نحوه اجرا
+## 🚀 Usage
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/dev-kit.git ~/.dev-kit
@@ -49,3 +50,71 @@ cd ~/.dev-kit
 chmod +x install.sh */setup.sh
 ./install.sh
 ```
+
+`install.sh` asks for each module whether to set it up, so you can install only what you need.
+
+---
+
+## ⌨️ Neovim Shortcuts
+
+The [`neovim/`](./neovim) module is built on [LazyVim](https://www.lazyvim.org/). The **Leader** key is `<Space>`.
+Press `<Space>` and wait to get a [which-key](https://github.com/folke/which-key.nvim) popup listing every available mapping.
+
+Shortcuts marked **custom** are defined in this repo (`neovim/config/lua/config/keymaps.lua` and `neovim/config/lua/plugins/`); the rest are LazyVim defaults.
+
+### Code navigation
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Go to definition | `gd` | LazyVim | `Ctrl + B` |
+| Go to definition with the mouse | `Ctrl + Left Click` | custom | `Ctrl + Click` |
+| Find references | `gr` | LazyVim | `Alt + F7` |
+| Incoming calls (who calls this?) | `<leader>ci` | custom | `Ctrl + Alt + H` |
+| Outgoing calls (what does this call?) | `<leader>co` | custom | Call Hierarchy |
+| Jump back / forward in history | `Ctrl + o` / `Ctrl + i` | Neovim | `Ctrl + Alt + Left/Right` |
+
+### Search & files
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Find file in project | `<leader><space>` | LazyVim | `Shift + Shift` |
+| Search text in project (live grep) | `<leader>/` | LazyVim | `Ctrl + Shift + F` |
+| Symbols in current file | `<leader>ss` | LazyVim | `Ctrl + F12` |
+| Symbols in whole project | `<leader>sS` | LazyVim | `Ctrl + Alt + Shift + N` |
+| Toggle file tree (Neo-tree) | `<leader>e` | LazyVim | `Alt + 1` |
+
+### Python
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Select virtualenv (`.venv`, poetry, conda…) | `<leader>cv` | custom | Python Interpreter selector |
+
+### Git (Diffview)
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Side-by-side diff of the working tree | `<leader>gd` | custom | `Ctrl + D` |
+| History of the current file | `<leader>gh` | custom | Show File History |
+| Commit history of the branch | `<leader>gH` | custom | Git Log |
+| Close Diffview | `<leader>gq` | custom | — |
+
+### Debugging (nvim-dap + debugpy)
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Toggle breakpoint | `F9` | custom | `Ctrl + F8` |
+| Start / continue debugging | `<leader>dc` | LazyVim | `Shift + F9` |
+| Step over | `F10` | custom | `F8` |
+| Step into | `F11` | custom | `F7` |
+
+A **Django: Runserver** launch profile (`manage.py runserver --noreload`) is preconfigured and shows up when you start debugging.
+
+> **Note:** some terminals/desktops bind `F11` to fullscreen; unbind it there if step-into does not work.
+
+### Terminal
+
+| Action | Shortcut | Source | PyCharm equivalent |
+| :--- | :--- | :--- | :--- |
+| Toggle integrated terminal | `Ctrl + /` | LazyVim | `Alt + F12` |
+
+See [`neovim/README.md`](./neovim/README.md) for installation details, updating and troubleshooting.
