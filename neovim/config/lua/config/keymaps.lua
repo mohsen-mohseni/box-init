@@ -4,11 +4,55 @@ local map = vim.keymap.set
 -- PyCharm-like Code Navigation & Call Hierarchy
 -- ============================================================
 
--- Ctrl + Left Click -> Jump to Definition (just like PyCharm)
-map("n", "<C-LeftMouse>", "<LeftMouse><cmd>lua vim.lsp.buf.definition()<CR>", {
-  desc = "Go to Definition (Mouse)",
-  silent = true,
-})
+-- Show usages with LazyVim's picker when available, else the quickfix list
+local function show_references()
+  if _G.Snacks and Snacks.picker then
+    Snacks.picker.lsp_references()
+  else
+    vim.lsp.buf.references()
+  end
+end
+
+-- PyCharm-style "smart" jump:
+--   on a usage      -> go to its definition
+--   on a definition -> show its usages (references)
+local function definition_or_references()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/definition" })
+  if #clients == 0 then
+    return
+  end
+  local params = vim.lsp.util.make_position_params(0, clients[1].offset_encoding)
+  local uri, line = params.textDocument.uri, params.position.line
+
+  vim.lsp.buf_request_all(bufnr, "textDocument/definition", params, function(results)
+    for _, res in pairs(results) do
+      local locs = res.result or {}
+      if locs.uri or locs.targetUri then
+        locs = { locs } -- single Location / LocationLink
+      end
+      for _, loc in ipairs(locs) do
+        local r = loc.targetSelectionRange or loc.range
+        if (loc.uri or loc.targetUri) == uri and r and line >= r.start.line and line <= r["end"].line then
+          vim.schedule(show_references)
+          return
+        end
+      end
+    end
+    vim.schedule(vim.lsp.buf.definition)
+  end)
+end
+
+-- Ctrl + Left Click -> definition, or usages when clicking the definition itself
+map("n", "<C-LeftMouse>", function()
+  local pos = vim.fn.getmousepos()
+  if pos.winid == 0 or pos.line == 0 then
+    return
+  end
+  vim.api.nvim_set_current_win(pos.winid)
+  vim.api.nvim_win_set_cursor(pos.winid, { pos.line, math.max(pos.column - 1, 0) })
+  definition_or_references()
+end, { desc = "Go to Definition / Show Usages (Mouse)", silent = true })
 
 -- Navigate Back / Forward through the jump list (like PyCharm)
 -- Ctrl+Alt+Left/Right is PyCharm's binding; Alt+Left/Right is a fallback for
@@ -47,6 +91,11 @@ end, { desc = "Call Hierarchy: Incoming Calls" })
 map("n", "<leader>co", function()
   vim.lsp.buf.outgoing_calls()
 end, { desc = "Call Hierarchy: Outgoing Calls" })
+
+-- PyCharm's Call Hierarchy key (Ctrl + Alt + H) -> incoming calls
+map("n", "<C-A-h>", function()
+  vim.lsp.buf.incoming_calls()
+end, { desc = "Call Hierarchy: Incoming Calls" })
 
 -- ============================================================
 -- Git Diff Review (Diffview)
