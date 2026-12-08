@@ -25,6 +25,10 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.lang.json" },
     { import = "lazyvim.plugins.extras.lang.docker" },
 
+    -- Neo-tree as the file explorer (replaces LazyVim's default Snacks Explorer,
+    -- otherwise both trees open on `nvim .`)
+    { import = "lazyvim.plugins.extras.editor.neo-tree" },
+
     -- Custom user modules (Theme, Git Diffview, Python/Django tweaks, Navigation)
     { import = "plugins" },
   },
