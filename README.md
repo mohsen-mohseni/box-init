@@ -67,9 +67,9 @@ Shortcuts marked **custom** are defined in this repo (`neovim/config/lua/config/
 | Action | Shortcut | Source | PyCharm equivalent |
 | :--- | :--- | :--- | :--- |
 | Go to definition | `gd` | LazyVim | `Ctrl + B` |
-| Go to definition with the mouse | `Ctrl + Left Click` | custom | `Ctrl + Click` |
+| Go to definition with the mouse (on the definition itself: show usages) | `Ctrl + Left Click` | custom | `Ctrl + Click` |
 | Find references | `gr` | LazyVim | `Alt + F7` |
-| Incoming calls (who calls this?) | `<leader>ci` | custom | `Ctrl + Alt + H` |
+| Incoming calls (who calls this?) | `Ctrl + Alt + H` or `<leader>ci` | custom | `Ctrl + Alt + H` |
 | Outgoing calls (what does this call?) | `<leader>co` | custom | Call Hierarchy |
 | Navigate back / forward | `Ctrl + Alt + Left/Right` | custom | `Ctrl + Alt + Left/Right` |
 | Navigate back / forward (fallback) | `Alt + Left/Right` / `Shift + Left/Right` | custom | — |
