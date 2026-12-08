@@ -1,17 +1,17 @@
 # 🐚 Bash Customizations
 
-شخصی‌سازی محیط **Bash** با پرامپت رنگی، Aliasهای کاربردی و بارگذاری هوشمند ابزارهای توسعه — بدون نیاز به `sudo`.
+Customizes **Bash** with a colored prompt, handy aliases and safe loading of development tools, with no `sudo` required.
 
-## ✨ خروجی و ویژگی‌های محیط
-* **پرامپت خوانا:** نمایش `user@host` به رنگ فیروزه‌ای و مسیر جاری به رنگ آبی پررنگ برای تفکیک سریع دستورات در خروجی‌های شلوغ.
-* **مسیر باینری‌های کاربر:** اضافه کردن خودکار `~/.local/bin` به ابتدای `PATH`.
-* **Aliasهای کاربردی:**
-  * `gpush`: پوش کردن مستقیم برنچ فعلی گیت به `origin`.
-  * `ls`, `grep`, `diff`: فعال‌سازی خودکار رنگ‌بندی خروجی‌ها.
-  * `cursor` و `pipe`: در صورت وجود باینری روی سیستم به صورت خودکار فعال می‌شوند.
-* **اتصال امن ابزارها:** بارگذاری `kubectl completion`، `nvm` و `ble.sh` تنها در صورت نصب بودن روی سیستم (بدون ایجاد خطا روی VMهای خام).
+## ✨ Features
+* **Readable prompt:** `user@host` in cyan and the current directory in bold blue, so commands stand out in busy output.
+* **User binaries on `PATH`:** `~/.local/bin` is automatically prepended to `PATH`.
+* **Handy aliases:**
+  * `gpush`: push the current Git branch straight to `origin`.
+  * `ls`, `grep`, `diff`: colored output enabled automatically.
+  * `cursor` and `pipe`: enabled automatically when the binaries exist on the system.
+* **Safe tool loading:** `kubectl completion`, `nvm` and `ble.sh` are loaded only when installed, so a bare VM shows no errors.
 
-## ⚙️ نحوه نصب
+## ⚙️ Installation
 ```bash
 ./setup.sh
 source ~/.bashrc

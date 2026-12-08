@@ -1,62 +1,139 @@
 # ⚡ Neovim IDE Setup (PyCharm Replacement for Python & Django)
 
-پیکربندی کامل و پرتابل **Neovim** مبتنی بر **LazyVim** با تم **Monokai Pro**، مخصوص توسعه پروژه‌های بزرگ Python/Django و کار در محیط‌های لینوکسی و سرورهای ریموت **بدون نیاز به دسترسی `sudo`**.
+A complete, portable **Neovim** configuration built on **LazyVim** with the **Monokai Pro** theme, made for large Python/Django projects on Linux machines and remote servers, **without `sudo`**.
 
 ---
 
-## ✨ قابلیت‌های کلیدی
-* **نصب کاملاً ایزوله (Rootless):** نصب باینری رسمی Neovim به همراه `ripgrep` و `fd` در مسیر `~/.local/bin`.
-* **هوش کد Python و Django:** استفاده از **Pyright** برای ناوبری معنایی (`gd`, `gr`) و **Ruff** برای Linting و Formatting فوق‌سریع.
-* **سلسله‌مراتب فراخوانی (Call Hierarchy):** بررسی توابع فراخوانی‌کننده (`<leader>ci`) و توابع فراخوانی‌شده (`<leader>co`) در معماری سرویس‌لایه.
-* **ناوبری دوطرفه (مشابه PyCharm):** پشتیبانی از `Ctrl + Left Click` و بازگشت/پیشروی در تاریخچه با `Ctrl+o` و `Ctrl+i`.
-* **مرور حرفه‌ای تغییرات Git:** مقایسه تمام‌صفحه Side-by-Side و تاریخچه کامیت‌ها با **Diffview.nvim** (`<leader>gd` و `<leader>gh`).
-* **دیباگر یکپارچه Django:** پروفایل آماده اجرای `manage.py runserver --noreload` با **nvim-dap** و **debugpy**.
+## ✨ Key features
+* **Fully isolated (rootless) install:** the official Neovim binary plus `ripgrep`, `fd` and `tree-sitter` go into `~/.local/bin`.
+* **PyCharm keymap:** the same shortcuts as PyCharm's "Default for GNOME" keymap (see **Shortcuts** below).
+* **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
+* **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
+* **Git review:** full-screen side-by-side diffs and commit history with **Diffview.nvim**.
+* **Integrated Django debugger:** a ready-made `manage.py runserver --noreload` profile using **nvim-dap** and **debugpy**.
 
 ---
 
-## 🚀 نصب و راه‌اندازی
+## 🚀 Installation
 
 ```bash
 chmod +x setup.sh
 ./setup.sh
 ```
 
-> **نکته برای اولین اجرا:** پس از اجرای دستور `nvim`، پلاگین `Mason` به صورت خودکار ابزارهای `pyright`، `ruff` و `debugpy` را در مسیر `~/.local/share/nvim/mason` نصب می‌کند. (برای نصب ابزارهای پایتونی توسط Mason، وجود `python3` و `python3-venv` روی سیستم لازم است).
+Any existing `~/.config/nvim` is moved to a dated backup first.
+
+> **First run:** when you start `nvim`, **Mason** installs `pyright`, `ruff` and `debugpy` into `~/.local/share/nvim/mason`. Mason needs `python3` and `python3-venv` on the system to install the Python tools.
 
 ---
 
-## ⌨️ راهنمای سریع کلیدهای ترکیبی (`<Space>` = Leader)
+## ⌨️ Shortcuts (PyCharm keymap)
 
-| عملیات | کلید ترکیبی | معادل در PyCharm |
-| :--- | :--- | :--- |
-| رفتن به تعریف تابع/کلاس | `gd` یا `Ctrl + Click` | `Ctrl + B` / `Ctrl + Click` |
-| پیدا کردن استفاده‌ها (References) | `gr` | `Alt + F7` |
-| فراخوانی‌های ورودی / خروجی | `<leader>ci` / `<leader>co` | `Ctrl + Alt + H` (Call Hierarchy) |
-| بازگشت / پیشروی در ناوبری | `Ctrl + o` / `Ctrl + i` | `Ctrl + Alt + Left/Right` |
-| جستجوی فایل / متن در پروژه | `<leader><space>` / `<leader>/` | `Shift + Shift` / `Ctrl + Shift + F` |
-| جستجوی کلاس و متد در فایل / پروژه | `<leader>ss` / `<leader>sS` | `Ctrl + F12` / `Ctrl + Alt + Shift + N` |
-| باز و بسته کردن درخت فایل‌ها | `<leader>e` | `Alt + 1` (Project View) |
-| انتخاب محیط مجازی (Virtualenv) | `<leader>cv` | Python Interpreter Selector |
-| باز کردن مقایسه Git Side-by-Side | `<leader>gd` | `Ctrl + D` (Git Diff) |
-| تاریخچه تغییرات فایل جاری | `<leader>gh` | Git File History |
-| گذاشتن Breakpoint / اجرای دیباگ | `F9` / `<leader>dc` | `Ctrl + F8` / `Shift + F9` |
-| باز کردن ترمینال یکپارچه | `Ctrl + /` | `Alt + F12` (Terminal) |
+This setup uses the same shortcuts as **PyCharm's "Default for GNOME" keymap** (with my customizations: `Ctrl + Y` / `Ctrl + Shift + Z` redo).
+All mappings live in [`config/lua/config/keymaps.lua`](./config/lua/config/keymaps.lua).
+The **Leader** key is `<Space>`; press it and wait for a popup listing every LazyVim mapping.
+
+> **Terminal requirements:** `Ctrl + Shift + <key>`, `Ctrl + Alt + <digit>` and `Shift + Enter` only reach Neovim in terminals that support the kitty keyboard protocol, such as **Ghostty**, kitty or WezTerm (GNOME Terminal does not). The [`ghostty/`](../ghostty) config frees these keys for Neovim and moves Ghostty's own actions to `Ctrl + Alt + Shift + <same key>` (for example, new split below: `Ctrl + Alt + Shift + E`, search: `Ctrl + Alt + Shift + F`); every Ghostty action is also in its command palette, `Ctrl + Shift + P`. Install it on the machine you type on, not only on the server you SSH into.
+
+### Navigation
+
+| Action | Shortcut |
+| :--- | :--- |
+| Go to declaration, or show usages when on the declaration | `Ctrl + B` / `Ctrl + Click` |
+| Go to implementation | `Ctrl + Alt + B` |
+| Go to type declaration | `Ctrl + Shift + B` |
+| Navigate back / forward | `Shift + Alt + Left/Right`, mouse back/forward buttons |
+| Find usages | `Shift + Alt + 7` / `Ctrl + Alt + 7` |
+| Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `<leader>ci`; outgoing: `<leader>cO`) |
+| Quick documentation / parameter info | `Ctrl + Q` / `Ctrl + P` |
+| Next / previous error | `F2` / `Shift + F2` |
+| Next / previous occurrence in results | `Shift + Alt + Down/Up` |
+| Go to line | `Ctrl + G` |
+
+### Search
+
+| Action | Shortcut |
+| :--- | :--- |
+| Go to file | `Ctrl + Shift + N` (also `<leader><space>`) |
+| Go to class / symbol | `Ctrl + N` / `Ctrl + Shift + Alt + N` |
+| File structure | `Ctrl + F12` |
+| Find action | `Ctrl + Shift + A` |
+| Recent files / recent locations | `Ctrl + E` / `Ctrl + Shift + E` |
+| Find / replace in file | `Ctrl + F` / `Ctrl + R` |
+| Find next / previous | `F3` / `Shift + F3` |
+| Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `<leader>/`) |
+
+### Editing
+
+| Action | Shortcut |
+| :--- | :--- |
+| Undo | `Ctrl + Z` / `Alt + Backspace` |
+| Redo | `Ctrl + Y` / `Ctrl + Shift + Z` / `Shift + Alt + Backspace` |
+| Save all | `Ctrl + S` |
+| Comment line / selection | `Ctrl + /` |
+| Duplicate line / selection | `Ctrl + D` |
+| Join lines / start new line | `Ctrl + Shift + J` / `Shift + Enter` |
+| Show context actions (quick fix) | `Alt + Enter` |
+| Rename | `Shift + F6` |
+| Reformat code / optimize imports | `Ctrl + Alt + L` / `Ctrl + Alt + O` |
+
+### Tabs & tool windows
+
+| Action | Shortcut |
+| :--- | :--- |
+| Previous / next tab | `Alt + Left/Right` |
+| Close tab | `Ctrl + F4` |
+| Project tree / reveal current file | `Alt + 1` / `Shift + Alt + 1` or `Alt + F1` |
+| Terminal | `Alt + F12` |
+| Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
+| Select Python virtualenv | `<leader>cv` |
+
+### Run & debug (nvim-dap + debugpy)
+
+| Action | Shortcut |
+| :--- | :--- |
+| Run current file | `Shift + F10` |
+| Debug (start) / resume | `Shift + F9` / `F9` |
+| Toggle breakpoint | `Ctrl + F8` |
+| Step over / into / out | `F8` / `F7` / `Shift + F8` |
+| Run to cursor | `Shift + Alt + 9` |
+| Evaluate expression | `Shift + Alt + 8` |
+| Stop | `Ctrl + F2` |
+
+A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is preconfigured.
+
+### Git diff review (Diffview)
+
+| Action | Shortcut |
+| :--- | :--- |
+| Side-by-side diff of the working tree | `<leader>gd` |
+| History of the current file / branch | `<leader>gh` / `<leader>gH` |
+| Close Diffview | `<leader>gq` |
+
+### Not available
+
+* **`Shift + Shift`** (Search Everywhere): terminals never send a lone `Shift` press. Use `Ctrl + Shift + N` or `<leader><space>`.
+* **Multiple carets** (`Ctrl + Shift + Up/Down`, `Alt + J`): Neovim has no built-in multi-cursor.
+* **`Ctrl + W`** (extend selection): kept as Vim's window prefix. Use `Ctrl + Space` (treesitter selection).
+* **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
+* **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
 
 ---
 
-## 🔄 به‌روزرسانی و حذف (Uninstall)
+## 🔄 Updating & uninstalling
 
-* **به‌روزرسانی پلاگین‌ها:** داخل Neovim دستور `:Lazy sync` را اجرا کنید.
-* **به‌روزرسانی LSPها (Pyright/Ruff):** دستور `:Mason` را باز کرده و با زدن کلید `U` همه ابزارها را آپدیت کنید.
-* **حذف کامل:**
+* **Update plugins:** run `:Lazy sync` inside Neovim.
+* **Update LSPs (Pyright/Ruff):** open `:Mason` and press `U` to update all tools.
+* **Uninstall completely:**
   ```bash
   rm -rf ~/.local/nvim ~/.local/bin/nvim ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
   ```
 
 ---
 
-## 🛠️ عیب‌یابی (Troubleshooting)
+## 🛠️ Troubleshooting
 
-1. **آیکون‌ها به صورت مربع نمایش داده می‌شوند:** فونت **JetBrainsMono Nerd Font** را روی سیستم کلاینت (لپ‌تاپ خودتان) نصب کرده و در تنظیمات ترمینال انتخاب کنید.
-2. **Pyright کتابخانه‌های Virtualenv را نمی‌شناسد:** در پروژه خود دستور `<leader>cv` را بزنید و مسیر `.venv` را انتخاب کنید، یا مطمئن شوید `nvim` را از داخل ترمینالی اجرا کرده‌اید که محیط مجازی در آن فعال است.
-3. **خطای Mason هنگام نصب `debugpy` در سرور:** مطمئن شوید پکیج `python3-venv` روی اوبونتو نصب است (`sudo apt install -y python3-venv` در صورت داشتن دسترسی، یا استفاده از `uv` / `virtualenv` محلی).
+1. **Icons show up as squares:** install **JetBrainsMono Nerd Font** on the client machine (your laptop) and select it in your terminal settings.
+2. **Pyright doesn't see your virtualenv's packages:** press `<leader>cv` in your project and pick the `.venv`, or start `nvim` from a terminal where the virtualenv is already activated.
+3. **Mason fails to install `debugpy` on a server:** make sure `python3-venv` is installed (`sudo apt install -y python3-venv` if you have access), or use a local `uv` / `virtualenv`.
+4. **A shortcut does nothing:** your terminal or desktop may be catching it. In Neovim, enter insert mode, press `Ctrl + V` and then the shortcut: if nothing appears, the key never reaches Neovim. Over SSH, the keys are handled by the terminal on your local machine, so install the [`ghostty/`](../ghostty) config there.

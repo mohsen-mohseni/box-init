@@ -1,20 +1,20 @@
 # 📝 Vim Setup (Molokai Theme & Custom Statusline)
 
-پیکربندی کامل و حرفه‌ای **Vim** همراه با تم رنگی **Molokai**، شماره خطوط، نوار وضعیت سفارشی و پشتیبانی از Persistent Undo — کاملاً بدون نیاز به `sudo`.
+A complete **Vim** configuration with the **Molokai** color scheme, line numbers, a custom status line and persistent undo, with no `sudo` required.
 
-## ✨ خروجی و ویژگی‌های محیط
-* **تم رنگی:** نصب و فعال‌سازی خودکار تم **Molokai** (`~/.vim/colors/molokai.vim`) با پس‌زمینه تیره.
-* **نوار وضعیت (Statusline) سفارشی:** نمایش نام فایل، وضعیت تغییرات (`%M`)، نوع فایل، کد ASCII/Hex کاراکتر زیر مکان‌نما، شماره سطر/ستون و درصد پیمایش فایل.
-* **قابلیت Undo دائمی (Persistent Undo):** ذخیره تاریخچه تغییرات در مسیر `~/.vim/backup` حتی پس از بستن و باز کردن مجدد فایل.
-* **بهینه‌سازی کدنویسی:** نمایش شماره خطوط (`set number`)، هایلایت کردن خط جاری (`cursorline`)، فاصله‌گذاری ۴ اسپیس (`tabstop=4`)، عدم شکستن خطوط طولانی (`nowrap`) و فعال بودن حالت `paste`.
-* **جستجوی هوشمند:** جستجوی افزایشی (`incsearch`) و حساس به حروف بزرگ تنها زمانی که حرف بزرگ تایپ شود (`smartcase`).
+## ✨ Features
+* **Color scheme:** installs and enables **Molokai** (`~/.vim/colors/molokai.vim`) with a dark background.
+* **Custom status line:** shows the file name, modified flag (`%M`), file type, ASCII/hex code of the character under the cursor, line/column and scroll percentage.
+* **Persistent undo:** undo history is saved in `~/.vim/backup` and survives closing and reopening a file.
+* **Coding defaults:** line numbers (`set number`), current line highlight (`cursorline`), 4-space indentation (`tabstop=4`), no wrapping of long lines (`nowrap`) and `paste` mode enabled.
+* **Smart search:** incremental search (`incsearch`), case-sensitive only when you type an uppercase letter (`smartcase`).
 
-## 📂 فایل‌های موجود در این دایرکتوری
-* `vimrc`: فایل اصلی تنظیمات Vim.
-* `colors/molokai.vim`: فایل تم رنگی Molokai (قرار گرفته در کنار اسکریپت برای نصب آفلاین و بدون وابستگی).
-* `setup.sh`: اسکریپت نصب که تنظیمات قبلی را بکاپ گرفته و فایل‌ها را در `$HOME` قرار می‌دهد.
+## 📂 Files in this directory
+* `vimrc`: the main Vim configuration.
+* `colors/molokai.vim`: the Molokai color scheme, shipped next to the script for offline, dependency-free installation.
+* `setup.sh`: the install script; it backs up any existing config and places the files in `$HOME`.
 
-## ⚙️ نحوه نصب
+## ⚙️ Installation
 ```bash
 ./setup.sh
 ```

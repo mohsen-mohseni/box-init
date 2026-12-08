@@ -1,12 +1,12 @@
 # 👻 ble.sh (Ghost Autosuggestion)
 
-افزودن قابلیت **Ghost Autosuggestion** (تکمیل خودکار دستورات بر اساس تاریخچه به صورت خاکستری کم‌رنگ در جلوی مکان‌نما) به محیط Bash، بدون نیاز به کامپایل یا دسترسی `sudo`.
+Adds **ghost autosuggestions** to Bash: as you type, the rest of a matching command from your history appears in faint gray after the cursor. No compiling and no `sudo` required.
 
-## ✨ خروجی و ویژگی‌های محیط
-* هنگام تایپ دستورات قبلی، ادامه دستور با رنگ خاکستری (`fg=242`) نمایش داده می‌شود و با زدن کلید `Right Arrow` تکمیل می‌گردد.
-* دریافت مستقیم بسته از پیش کامپایل‌شده رسمی از **GitHub Releases** و نصب در مسیر ایزوله `~/.local/share/blesh`.
+## ✨ Features
+* While typing a previous command, the remainder is shown in gray (`fg=242`); press `Right Arrow` to accept it.
+* Downloads the official precompiled package from **GitHub Releases** and installs it in the isolated path `~/.local/share/blesh`.
 
-## ⚙️ نحوه نصب
+## ⚙️ Installation
 ```bash
 ./setup.sh
 ```
