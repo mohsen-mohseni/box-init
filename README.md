@@ -71,7 +71,14 @@ Shortcuts marked **custom** are defined in this repo (`neovim/config/lua/config/
 | Find references | `gr` | LazyVim | `Alt + F7` |
 | Incoming calls (who calls this?) | `<leader>ci` | custom | `Ctrl + Alt + H` |
 | Outgoing calls (what does this call?) | `<leader>co` | custom | Call Hierarchy |
-| Jump back / forward in history | `Ctrl + o` / `Ctrl + i` | Neovim | `Ctrl + Alt + Left/Right` |
+| Navigate back / forward | `Ctrl + Alt + Left/Right` | custom | `Ctrl + Alt + Left/Right` |
+| Navigate back / forward (fallback) | `Alt + Left/Right` | custom | — |
+| Navigate back / forward with the mouse | Mouse side buttons | custom | Mouse side buttons |
+| Navigate back / forward (Vim native) | `Ctrl + o` / `Ctrl + i` | Neovim | — |
+
+Every jump (`gd`, `gr`, picking a result from search or from the call hierarchy list) is recorded in Neovim's jump list, so you can drill down through several definitions and then walk back step by step with the shortcuts above.
+
+> **Note:** on GNOME, `Ctrl + Alt + Left/Right` may switch workspaces before Neovim sees it. Use `Alt + Left/Right`, or remove that binding in GNOME keyboard settings.
 
 ### Search & files
 
