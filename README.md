@@ -57,73 +57,93 @@ chmod +x install.sh */setup.sh
 
 ## ⌨️ Neovim Shortcuts
 
-The [`neovim/`](./neovim) module is built on [LazyVim](https://www.lazyvim.org/). The **Leader** key is `<Space>`.
-Press `<Space>` and wait to get a [which-key](https://github.com/folke/which-key.nvim) popup listing every available mapping.
+The [`neovim/`](./neovim) module is built on [LazyVim](https://www.lazyvim.org/) and uses the same shortcuts as **PyCharm's "Default for GNOME" keymap** (with my customizations: `Ctrl + Y` / `Ctrl + Shift + Z` redo).
+All mappings live in [`neovim/config/lua/config/keymaps.lua`](./neovim/config/lua/config/keymaps.lua).
+The **Leader** key is `<Space>`; press it and wait for a popup listing every LazyVim mapping.
 
-Shortcuts marked **custom** are defined in this repo (`neovim/config/lua/config/keymaps.lua` and `neovim/config/lua/plugins/`); the rest are LazyVim defaults.
+> **Terminal requirements:** `Ctrl + Shift + <key>`, `Ctrl + Alt + <digit>` and `Shift + Enter` only reach Neovim in terminals that support the kitty keyboard protocol, such as **Ghostty**, kitty or WezTerm (GNOME Terminal does not). The [`ghostty/`](./ghostty) config frees these keys for Neovim; install it on the machine you type on, not only on the server you SSH into.
 
-### Code navigation
+### Navigation
 
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Go to definition | `gd` | LazyVim | `Ctrl + B` |
-| Go to definition with the mouse (on the definition itself: show usages) | `Ctrl + Left Click` | custom | `Ctrl + Click` |
-| Find references | `gr` | LazyVim | `Alt + F7` |
-| Incoming calls (who calls this?) | `Ctrl + Alt + H` or `<leader>ci` | custom | `Ctrl + Alt + H` |
-| Outgoing calls (what does this call?) | `<leader>co` | custom | Call Hierarchy |
-| Navigate back / forward | `Ctrl + Alt + Left/Right` | custom | `Ctrl + Alt + Left/Right` |
-| Navigate back / forward (fallback) | `Alt + Left/Right` / `Shift + Left/Right` | custom | — |
-| Navigate back / forward with the mouse | Mouse side buttons | custom | Mouse side buttons |
-| Navigate back / forward (Vim native) | `Ctrl + o` / `Ctrl + i` | Neovim | — |
+| Action | Shortcut |
+| :--- | :--- |
+| Go to declaration, or show usages when on the declaration | `Ctrl + B` / `Ctrl + Click` |
+| Go to implementation | `Ctrl + Alt + B` |
+| Go to type declaration | `Ctrl + Shift + B` |
+| Navigate back / forward | `Shift + Alt + Left/Right`, mouse back/forward buttons |
+| Find usages | `Shift + Alt + 7` / `Ctrl + Alt + 7` |
+| Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `<leader>ci`; outgoing: `<leader>cO`) |
+| Quick documentation / parameter info | `Ctrl + Q` / `Ctrl + P` |
+| Next / previous error | `F2` / `Shift + F2` |
+| Next / previous occurrence in results | `Shift + Alt + Down/Up` |
+| Go to line | `Ctrl + G` |
 
-Every jump (`gd`, `gr`, picking a result from search or from the call hierarchy list) is recorded in Neovim's jump list, so you can drill down through several definitions and then walk back step by step with the shortcuts above.
+### Search
 
-> **Note:** on GNOME, `Ctrl + Alt + Left/Right` may switch workspaces before Neovim sees it. Use `Alt + Left/Right`, or remove that binding in GNOME keyboard settings.
+| Action | Shortcut |
+| :--- | :--- |
+| Go to file | `Ctrl + Shift + N` (also `<leader><space>`) |
+| Go to class / symbol | `Ctrl + N` / `Ctrl + Shift + Alt + N` |
+| File structure | `Ctrl + F12` |
+| Find action | `Ctrl + Shift + A` |
+| Recent files / recent locations | `Ctrl + E` / `Ctrl + Shift + E` |
+| Find / replace in file | `Ctrl + F` / `Ctrl + R` |
+| Find next / previous | `F3` / `Shift + F3` |
+| Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `<leader>/`) |
 
-### Search & files
+### Editing
 
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Find file in project | `Ctrl + Shift + E` or `<leader><space>` | custom / LazyVim | `Shift + Shift` |
-| Search text in project (live grep) | `Ctrl + Shift + F` or `<leader>/` | custom / LazyVim | `Ctrl + Shift + F` |
-| Symbols in current file | `<leader>ss` | LazyVim | `Ctrl + F12` |
-| Symbols in whole project | `<leader>sS` | LazyVim | `Ctrl + Alt + Shift + N` |
-| Toggle file tree (Neo-tree) | `<leader>e` | LazyVim | `Alt + 1` |
+| Action | Shortcut |
+| :--- | :--- |
+| Undo | `Ctrl + Z` / `Alt + Backspace` |
+| Redo | `Ctrl + Y` / `Ctrl + Shift + Z` / `Shift + Alt + Backspace` |
+| Save all | `Ctrl + S` |
+| Comment line / selection | `Ctrl + /` |
+| Duplicate line / selection | `Ctrl + D` |
+| Join lines / start new line | `Ctrl + Shift + J` / `Shift + Enter` |
+| Show context actions (quick fix) | `Alt + Enter` |
+| Rename | `Shift + F6` |
+| Reformat code / optimize imports | `Ctrl + Alt + L` / `Ctrl + Alt + O` |
 
-> **Note:** `Ctrl + Shift + <key>` only reaches Neovim in terminals that can tell it apart from `Ctrl + <key>`, such as Ghostty, kitty or WezTerm. The [`ghostty/`](./ghostty) config frees these two keys for Neovim. In other terminals, use the `<leader>` shortcuts.
+### Tabs & tool windows
 
-### Python
+| Action | Shortcut |
+| :--- | :--- |
+| Previous / next tab | `Alt + Left/Right` |
+| Close tab | `Ctrl + F4` |
+| Project tree / reveal current file | `Alt + 1` / `Shift + Alt + 1` or `Alt + F1` |
+| Terminal | `Alt + F12` |
+| Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
+| Select Python virtualenv | `<leader>cv` |
 
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Select virtualenv (`.venv`, poetry, conda…) | `<leader>cv` | custom | Python Interpreter selector |
+### Run & debug (nvim-dap + debugpy)
 
-### Git (Diffview)
+| Action | Shortcut |
+| :--- | :--- |
+| Run current file | `Shift + F10` |
+| Debug (start) / resume | `Shift + F9` / `F9` |
+| Toggle breakpoint | `Ctrl + F8` |
+| Step over / into / out | `F8` / `F7` / `Shift + F8` |
+| Run to cursor | `Shift + Alt + 9` |
+| Evaluate expression | `Shift + Alt + 8` |
+| Stop | `Ctrl + F2` |
 
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Side-by-side diff of the working tree | `<leader>gd` | custom | `Ctrl + D` |
-| History of the current file | `<leader>gh` | custom | Show File History |
-| Commit history of the branch | `<leader>gH` | custom | Git Log |
-| Close Diffview | `<leader>gq` | custom | — |
+A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is preconfigured.
 
-### Debugging (nvim-dap + debugpy)
+### Git diff review (Diffview)
 
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Toggle breakpoint | `F9` | custom | `Ctrl + F8` |
-| Start / continue debugging | `<leader>dc` | LazyVim | `Shift + F9` |
-| Step over | `F10` | custom | `F8` |
-| Step into | `F11` | custom | `F7` |
+| Action | Shortcut |
+| :--- | :--- |
+| Side-by-side diff of the working tree | `<leader>gd` |
+| History of the current file / branch | `<leader>gh` / `<leader>gH` |
+| Close Diffview | `<leader>gq` |
 
-A **Django: Runserver** launch profile (`manage.py runserver --noreload`) is preconfigured and shows up when you start debugging.
+### Not available
 
-> **Note:** some terminals/desktops bind `F11` to fullscreen; unbind it there if step-into does not work.
-
-### Terminal
-
-| Action | Shortcut | Source | PyCharm equivalent |
-| :--- | :--- | :--- | :--- |
-| Toggle integrated terminal | `Ctrl + /` | LazyVim | `Alt + F12` |
+* **`Shift + Shift`** (Search Everywhere): terminals never send a lone `Shift` press. Use `Ctrl + Shift + N` or `<leader><space>`.
+* **Multiple carets** (`Ctrl + Shift + Up/Down`, `Alt + J`): Neovim has no built-in multi-cursor.
+* **`Ctrl + W`** (extend selection): kept as Vim's window prefix. Use `Ctrl + Space` (treesitter selection).
+* **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
+* **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
 
 See [`neovim/README.md`](./neovim/README.md) for installation details, updating and troubleshooting.

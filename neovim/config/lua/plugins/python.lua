@@ -46,7 +46,6 @@ return {
   -- Virtualenv selector (auto-detects .venv, poetry, conda, virtualenv)
   {
     "linux-cultist/venv-selector.nvim",
-    branch = "regexp",
     cmd = "VenvSelect",
     opts = {
       settings = {
