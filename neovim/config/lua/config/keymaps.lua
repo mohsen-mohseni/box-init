@@ -175,8 +175,15 @@ for _, key in ipairs({ "<C-S-z>", "<M-S-BS>", "<C-y>" }) do
   map("i", key, "<C-o><C-r>", { desc = "Redo" })
 end
 
--- Ctrl+S: Save All
-map({ "n", "i", "x", "s" }, "<C-s>", "<cmd>wall<cr><esc>", { desc = "Save All" })
+-- Ctrl+S: Format current file (if format-on-save is on) and Save All.
+-- Autosave (config/autocmds.lua) doesn't format, so this is where formatting happens.
+map({ "n", "i", "x", "s" }, "<C-s>", function()
+  if LazyVim.format.enabled() then
+    LazyVim.format.format()
+  end
+  vim.cmd("wall")
+  vim.cmd("stopinsert")
+end, { desc = "Format & Save All" })
 
 -- Ctrl+/ : Comment line / selection (terminals send Ctrl+/ as Ctrl+_)
 for _, key in ipairs({ "<C-/>", "<C-_>" }) do
