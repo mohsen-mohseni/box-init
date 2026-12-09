@@ -185,6 +185,13 @@ map({ "n", "i", "x", "s" }, "<C-s>", function()
   vim.cmd("stopinsert")
 end, { desc = "Format & Save All" })
 
+-- Ctrl+Shift+C: Copy selection (or current line) to the system clipboard.
+-- Ghostty only copies its own selection; with the mouse enabled, selections
+-- belong to Neovim, so the key reaches Neovim. Over SSH this uses OSC 52.
+-- Ctrl+Shift+V is handled by the terminal (pastes the system clipboard).
+map("x", "<C-S-c>", '"+y', { desc = "Copy to Clipboard" })
+map("n", "<C-S-c>", '"+yy', { desc = "Copy Line to Clipboard" })
+
 -- Ctrl+/ : Comment line / selection (terminals send Ctrl+/ as Ctrl+_)
 for _, key in ipairs({ "<C-/>", "<C-_>" }) do
   map({ "n", "i" }, key, function()
