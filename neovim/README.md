@@ -68,6 +68,7 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 
 | Action | Shortcut |
 | :--- | :--- |
+| Copy selection (or current line) to the clipboard / paste | `Ctrl + Shift + C` / `Ctrl + Shift + V` |
 | Undo | `Ctrl + Z` / `Alt + Backspace` |
 | Redo | `Ctrl + Y` / `Ctrl + Shift + Z` / `Shift + Alt + Backspace` |
 | Format current file & save all | `Ctrl + S` |

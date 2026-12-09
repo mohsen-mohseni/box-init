@@ -24,3 +24,19 @@ opt.undolevels = 10000
 
 -- Faster LSP and Git gutter updates
 opt.updatetime = 200
+
+-- Over SSH, send copies to the local machine's clipboard with OSC 52
+-- (Ghostty allows clipboard writes by default). Pasting from "+ returns the
+-- last yank instead of asking the terminal, which would show a permission
+-- prompt; use Ctrl+Shift+V to paste from the local clipboard.
+if vim.env.SSH_CONNECTION or vim.env.SSH_TTY then
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function last_yank()
+    return { vim.split(vim.fn.getreg('"'), "\n"), vim.fn.getregtype('"') }
+  end
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = last_yank, ["*"] = last_yank },
+  }
+end
