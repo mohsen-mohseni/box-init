@@ -85,7 +85,8 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 | :--- | :--- |
 | Previous / next tab | `Alt + Left/Right` |
 | Close tab | `Ctrl + F4` |
-| Project tree / reveal current file | `Alt + 1` / `Shift + Alt + 1` or `Alt + F1` |
+| Open / close the project tree | `Alt + 1` or `<leader>e` (inside the tree: `q` closes, `?` lists its keys) |
+| Reveal current file in the tree | `Shift + Alt + 1` or `Alt + F1` |
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `<leader>cv` |
@@ -111,6 +112,12 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 | Side-by-side diff of the working tree | `<leader>gd` |
 | History of the current file / branch | `<leader>gh` / `<leader>gH` |
 | Close Diffview | `<leader>gq` |
+| Hide / show the file tree (inside Diffview) | `<leader>b` |
+| Move into the file tree (inside Diffview) | `<leader>e` |
+| Next / previous changed file (inside Diffview) | `Tab` / `Shift + Tab` |
+| Tree of changed files only (Neo-tree) | `<leader>ge` |
+
+The left side of the diff is the old version and is read-only; edit and paste on the right side.
 
 ### Not available
 
