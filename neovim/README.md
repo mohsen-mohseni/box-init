@@ -10,6 +10,7 @@ A complete, portable **Neovim** configuration built on **LazyVim** with the **Mo
 * **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
 * **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
 * **Git review:** full-screen side-by-side diffs and commit history with **Diffview.nvim**.
+* **Autosave (like PyCharm):** files save 1 second after you stop editing in normal mode, when you switch files, and when the terminal loses focus. Autosave doesn't reformat your code; `Ctrl + S` formats and saves.
 * **Integrated Django debugger:** a ready-made `manage.py runserver --noreload` profile using **nvim-dap** and **debugpy**.
 
 ---
@@ -69,7 +70,7 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 | :--- | :--- |
 | Undo | `Ctrl + Z` / `Alt + Backspace` |
 | Redo | `Ctrl + Y` / `Ctrl + Shift + Z` / `Shift + Alt + Backspace` |
-| Save all | `Ctrl + S` |
+| Format current file & save all | `Ctrl + S` |
 | Comment line / selection | `Ctrl + /` |
 | Duplicate line / selection | `Ctrl + D` |
 | Join lines / start new line | `Ctrl + Shift + J` / `Shift + Enter` |
