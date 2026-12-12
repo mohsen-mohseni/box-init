@@ -11,7 +11,7 @@ A complete, portable **Neovim** configuration built on **LazyVim** with the **Mo
 * **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
 * **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
 * **Git review:** full-screen side-by-side diffs and commit history with **Diffview.nvim**.
-* **Markdown preview in the browser (like PyCharm):** `Space` → `c` → `p` opens a live preview of the current `.md` file: a rendered page that updates as you type and follows your scrolling. See [Markdown preview over SSH](#-markdown-preview-over-ssh) for the one-time setup.
+* **Markdown & HTML preview in the browser (like PyCharm):** `Space` → `c` → `p` opens a preview of the current `.md` or `.html` file. Markdown previews update live as you type; for HTML, refresh the browser after saving. See [Browser preview over SSH](#-browser-preview-over-ssh) for the one-time setup.
 * **Autosave (like PyCharm):** files save 1 second after you stop editing in normal mode, when you switch files, and when the terminal loses focus. Autosave doesn't reformat your code; `Ctrl + S` formats and saves.
 * **Integrated Django debugger:** a ready-made `manage.py runserver --noreload` profile using **nvim-dap** and **debugpy**.
 
@@ -94,7 +94,7 @@ File and text search include hidden and Git-ignored files (for example folders l
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
-| Markdown: start / stop the browser preview | `Space` → `c` → `p` |
+| Markdown / HTML: start / stop the browser preview | `Space` → `c` → `p` |
 
 ### Run & debug (nvim-dap + debugpy)
 
@@ -180,24 +180,34 @@ Two side panels exist: the **file tree** (Neo-tree) and **Diffview's file list**
 
 ---
 
-## 🌐 Markdown preview over SSH
+## 🌐 Browser preview over SSH
 
-The preview runs a small web server on the machine where Neovim runs, on `localhost:8090`. When you work over SSH, your laptop's browser can reach it through an SSH port forward:
+`Space` → `c` → `p` previews the current file in a browser:
 
-1. **One-time setup on your laptop:** add a `LocalForward` line to the server's entry in `~/.ssh/config`:
+| File | Port | What you get |
+| :--- | :--- | :--- |
+| `.md` | `8090` | Rendered page that updates live as you type and follows your scrolling |
+| `.html` | `8091` | The page with its CSS, JS and images (the file's folder is served); refresh the browser after saving |
+
+The preview runs a small web server on the machine where Neovim runs. When you work over SSH, your laptop's browser reaches it through SSH port forwarding:
+
+1. **One-time setup on your laptop:** add `LocalForward` lines to the server's entry in `~/.ssh/config`, then reconnect:
    ```
    Host my-server
        HostName server.example.com
        LocalForward 8090 localhost:8090
+       LocalForward 8091 localhost:8091
    ```
-   Or connect with `ssh -L 8090:localhost:8090 my-server` instead.
-2. In Neovim, open a `.md` file and press `Space` → `c` → `p`.
-3. Open the URL Neovim shows (it's also copied to your clipboard), usually `http://localhost:8090/page/1`, in your laptop's browser. One browser tab is reused for every Markdown file you preview.
-4. Press `Space` → `c` → `p` again to stop the preview.
+   Or connect with `ssh -L 8090:localhost:8090 -L 8091:localhost:8091 my-server`.
+2. In Neovim, open the file and press `Space` → `c` → `p`.
+3. Open the URL Neovim shows (it's also copied to your clipboard) in your laptop's browser, for example `http://localhost:8090/page/1`.
+4. Press `Space` → `c` → `p` again to stop the preview. Quitting Neovim also stops it.
 
 When Neovim runs on your own machine (not over SSH), the preview opens in your browser directly.
 
-> The server only listens on `127.0.0.1`, so it isn't reachable from the network. On a server shared with other users, they could open it from their own sessions while it's running.
+> The servers only listen on `127.0.0.1`, so they aren't reachable from the network. On a server shared with other users, they could open them from their own sessions while a preview is running. The HTML preview serves every file in the HTML file's folder.
+
+If you open a second SSH session to the same server, it may print `bind: Address already in use`; that's harmless, the first session already provides the forward.
 
 ---
 
