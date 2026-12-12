@@ -289,10 +289,31 @@ end
 -- ============================================================
 -- Git Diff Review (Diffview)
 -- ============================================================
-map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Git Diffview: Working Tree" })
-map("n", "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", { desc = "Git Diffview: Current File History" })
-map("n", "<leader>gH", "<cmd>DiffviewFileHistory<cr>", { desc = "Git Diffview: Branch Commit History" })
-map("n", "<leader>gq", "<cmd>DiffviewClose<cr>", { desc = "Git Diffview: Close" })
+-- Only one Diffview at a time: opening a new one closes any that is already
+-- open (each Diffview lives in its own tab, and closing one used to reveal
+-- an older one underneath).
+local function diffview_close_all()
+  local ok, lib = pcall(require, "diffview.lib")
+  if not ok then
+    return
+  end
+  for _, view in ipairs(vim.list_slice(lib.views)) do
+    view:close()
+    lib.dispose_view(view)
+  end
+end
+
+local function diffview(cmd)
+  return function()
+    diffview_close_all()
+    vim.cmd(cmd)
+  end
+end
+
+map("n", "<leader>gd", diffview("DiffviewOpen"), { desc = "Git Diffview: Working Tree" })
+map("n", "<leader>gh", diffview("DiffviewFileHistory %"), { desc = "Git Diffview: Current File History" })
+map("n", "<leader>gH", diffview("DiffviewFileHistory"), { desc = "Git Diffview: Branch Commit History" })
+map("n", "<leader>gq", diffview_close_all, { desc = "Git Diffview: Close all" })
 
 -- ============================================================
 -- Run & Debug

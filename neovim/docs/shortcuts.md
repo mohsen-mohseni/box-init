@@ -96,6 +96,8 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
 
+Only one Diffview is open at a time: opening another one closes the previous one, and `Space` → `g` → `q` always takes you back to your code. Diffview always shows old and new side by side. To see a single change without it, put the cursor on a changed line (marked in the left margin) and press `Space` → `g` → `h` → `p`.
+
 ## File tree
 
 The file tree opens on the left. `Ctrl + H` moves into it, `Ctrl + L` back to the code.
