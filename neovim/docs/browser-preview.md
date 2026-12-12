@@ -1,6 +1,11 @@
 # 🌐 Browser preview
 
-`Space` → `c` → `p` previews the current file in a browser. Press it again to stop; quitting Neovim also stops it.
+`Space` → `c` → `p` previews the current file in a browser.
+
+**Stopping the preview:** any of these works:
+* Press `Space` → `c` → `p` again in the same file.
+* Run `:MarkdownPreviewStop` (Markdown only).
+* Quit Neovim; that stops every preview.
 
 | File | Port | What you get |
 | :--- | :--- | :--- |
