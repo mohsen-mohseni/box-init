@@ -1,0 +1,45 @@
+# 🌐 Browser preview
+
+`Space` → `c` → `p` previews the current file in a browser. Press it again to stop; quitting Neovim also stops it.
+
+| File | Port | What you get |
+| :--- | :--- | :--- |
+| `.md` | `8090` | Rendered page that updates live as you type and follows your scrolling |
+| `.html` | `8091` | The page with its CSS, JS and images; refresh the browser after saving |
+
+Neovim shows the page's URL and copies it to your clipboard. On your own machine the page opens in your browser directly. Over SSH you need a tunnel, described below.
+
+## Over SSH: the tunnel
+
+The preview runs on the server. Your laptop's browser can only reach it through an **SSH tunnel**. Keep the tunnel separate from your normal SSH sessions and start it only when you want a preview: your work terminals stay plain SSH, and a dropped tunnel never affects them.
+
+**One-time setup:** add a second entry for the server to `~/.ssh/config` on your laptop. Leave your normal entry as it is.
+
+```
+Host my-server-preview
+    HostName server.example.com      # same as your normal entry
+    User your-user                   # same as your normal entry
+    LocalForward 8090 localhost:8090
+    LocalForward 8091 localhost:8091
+    ServerAliveInterval 15
+    ExitOnForwardFailure yes
+```
+
+**Each time:**
+
+1. In a laptop terminal, start the tunnel and leave it open:
+   ```bash
+   ssh -N my-server-preview
+   ```
+   On a flaky connection, use `autossh -M 0 -N my-server-preview` instead; it reconnects by itself.
+2. In Neovim, press `Space` → `c` → `p`.
+3. Open the URL Neovim shows, for example `http://localhost:8090/page/1`.
+4. When done, press `Space` → `c` → `p` again, and `Ctrl + C` in the tunnel terminal.
+
+## Without a tunnel
+
+Nothing breaks, and Neovim never starts a preview on its own. If you press `Space` → `c` → `p`, the preview starts on the server, but your browser shows "This site can't be reached". Start the tunnel and reload the page; you don't need to restart the preview. The same applies when the tunnel drops.
+
+## Security
+
+The preview only listens on `127.0.0.1`, so the network can't reach it. On a server shared with other users, they could open it from their own sessions while it runs. The HTML preview serves every file in the HTML file's folder.

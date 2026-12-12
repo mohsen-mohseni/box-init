@@ -53,4 +53,4 @@ chmod +x install.sh */setup.sh
 
 `install.sh` asks for each module whether to set it up, so you can install only what you need.
 
-Each module's README has its details. For the Neovim shortcuts (PyCharm keymap), see [`neovim/README.md`](./neovim/README.md).
+Each module's README has its details. For Neovim, start with [`neovim/README.md`](./neovim/README.md); the full shortcut list is in [`neovim/docs/shortcuts.md`](./neovim/docs/shortcuts.md).
