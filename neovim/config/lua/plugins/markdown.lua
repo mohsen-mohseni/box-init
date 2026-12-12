@@ -12,6 +12,10 @@
 
 local PORT = "8090"
 
+-- Width of the preview page. The plugin's default is a fixed 900px column.
+-- Use a percentage of the browser window ("95%") or a fixed size ("1400px").
+local PAGE_WIDTH = "95%"
+
 -- Called by markdown-preview.nvim with the page URL instead of opening a
 -- browser on the server
 function _G.box_init_markdown_preview_open(url)
@@ -54,7 +58,17 @@ return {
         desc = "Markdown Preview (browser)",
       },
     },
-    config = function()
+    config = function(plugin)
+      -- Custom stylesheet = the plugin's own Markdown style + a wider page
+      local default_css = plugin.dir .. "/app/_static/markdown.css"
+      local css_file = vim.fn.stdpath("cache") .. "/markdown-preview.css"
+      local ok, lines = pcall(vim.fn.readfile, default_css)
+      if ok then
+        table.insert(lines, ("#page-ctn { max-width: %s !important; }"):format(PAGE_WIDTH))
+        vim.fn.mkdir(vim.fn.fnamemodify(css_file, ":h"), "p")
+        vim.fn.writefile(lines, css_file)
+        vim.g.mkdp_markdown_css = css_file
+      end
       vim.cmd([[do FileType]])
     end,
   },
