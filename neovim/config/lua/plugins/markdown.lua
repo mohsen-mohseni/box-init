@@ -6,7 +6,7 @@
 --
 -- The preview server listens on 127.0.0.1:8090 on the machine running
 -- Neovim. Over SSH, forward that port to your laptop once (see
--- neovim/README.md), then open the URL Neovim shows (it is also copied to
+-- neovim/docs/browser-preview.md), then open the URL Neovim shows (it is also copied to
 -- your clipboard).
 -- ============================================================
 

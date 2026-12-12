@@ -1,0 +1,22 @@
+# 🛠️ Troubleshooting
+
+## Common problems
+
+* **A shortcut does nothing:** your terminal or desktop may be catching it. In Neovim, enter insert mode, press `Ctrl + V`, then the shortcut: if nothing appears, the key never reaches Neovim. Over SSH, keys are handled by the terminal on your laptop, so install the [`ghostty/`](../../ghostty) config there and restart Ghostty completely (`pkill ghostty`).
+* **Icons show up as squares:** install **JetBrainsMono Nerd Font** on your laptop and select it in your terminal.
+* **Pyright doesn't see your virtualenv's packages:** press `Space` → `c` → `v` and pick the `.venv`, or start `nvim` from a terminal where the virtualenv is active.
+* **Mason fails to install `debugpy`:** install `python3-venv` (`sudo apt install -y python3-venv`), or use a local `uv` / `virtualenv`.
+* **The browser preview says "This site can't be reached":** the SSH tunnel isn't running. See [Browser preview](./browser-preview.md).
+* **A warning says ripgrep or fd wasn't found:** run `./setup.sh` again to install them. Until then, search uses slower tools (`git grep`, `grep`, `find`).
+
+## Updating
+
+* **Plugins:** run `:Lazy sync` in Neovim.
+* **Pyright, Ruff and other tools:** open `:Mason` and press `U`.
+* **This config:** `git pull` in the repo, then `./setup.sh` again.
+
+## Uninstalling
+
+```bash
+rm -rf ~/.local/nvim ~/.local/bin/nvim ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
+```
