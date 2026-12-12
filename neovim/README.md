@@ -32,7 +32,7 @@ Any existing `~/.config/nvim` is moved to a dated backup first.
 
 This setup uses the same shortcuts as **PyCharm's "Default for GNOME" keymap** (with my customizations: `Ctrl + Y` / `Ctrl + Shift + Z` redo).
 All mappings live in [`config/lua/config/keymaps.lua`](./config/lua/config/keymaps.lua).
-The **Leader** key is `<Space>`; press it and wait for a popup listing every LazyVim mapping.
+Shortcuts written like `Space` → `g` → `d` are pressed **one after another**: tap `Space`, release it, then tap `g`, then `d`. After tapping `Space`, wait a moment for a popup that lists every key you can press next.
 
 > **Terminal requirements:** `Ctrl + Shift + <key>`, `Ctrl + Alt + <digit>` and `Shift + Enter` only reach Neovim in terminals that support the kitty keyboard protocol, such as **Ghostty**, kitty or WezTerm (GNOME Terminal does not). The [`ghostty/`](../ghostty) config frees these keys for Neovim and moves Ghostty's own actions to `Ctrl + Alt + Shift + <same key>` (for example, new split below: `Ctrl + Alt + Shift + E`, search: `Ctrl + Alt + Shift + F`); every Ghostty action is also in its command palette, `Ctrl + Shift + P`. Install it on the machine you type on, not only on the server you SSH into.
 
@@ -46,7 +46,7 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 | Navigate back / forward | `Shift + Alt + Left/Right`, mouse back/forward buttons |
 | Scroll horizontally | `Shift + mouse wheel` |
 | Find usages | `Shift + Alt + 7` / `Ctrl + Alt + 7` |
-| Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `<leader>ci`; outgoing: `<leader>cO`) |
+| Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `Space` → `c` → `i`; outgoing: `Space` → `c` → `Shift + O`) |
 | Quick documentation / parameter info | `Ctrl + Q` / `Ctrl + P` |
 | Next / previous error | `F2` / `Shift + F2` |
 | Next / previous occurrence in results | `Shift + Alt + Down/Up` |
@@ -56,14 +56,14 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 
 | Action | Shortcut |
 | :--- | :--- |
-| Go to file | `Ctrl + Shift + N` (also `<leader><space>`) |
+| Go to file | `Ctrl + Shift + N` (also `Space` → `Space`) |
 | Go to class / symbol | `Ctrl + N` / `Ctrl + Shift + Alt + N` |
 | File structure | `Ctrl + F12` |
 | Find action | `Ctrl + Shift + A` |
 | Recent files / recent locations | `Ctrl + E` / `Ctrl + Shift + E` |
 | Find / replace in file | `Ctrl + F` / `Ctrl + R` |
 | Find next / previous | `F3` / `Shift + F3` |
-| Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `<leader>/`) |
+| Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `Space` → `/`) |
 
 ### Editing
 
@@ -86,11 +86,11 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 | :--- | :--- |
 | Previous / next tab | `Alt + Left/Right` |
 | Close tab | `Ctrl + F4` |
-| Open / close the project tree | `Alt + 1` or `<leader>e` (inside the tree: `q` closes, `?` lists its keys) |
+| Open / close the project tree | `Alt + 1` or `Space` → `e` (inside the tree: `q` closes, `?` lists its keys) |
 | Reveal current file in the tree | `Shift + Alt + 1` or `Alt + F1` |
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
-| Select Python virtualenv | `<leader>cv` |
+| Select Python virtualenv | `Space` → `c` → `v` |
 
 ### Run & debug (nvim-dap + debugpy)
 
@@ -110,19 +110,19 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 
 | Action | Shortcut |
 | :--- | :--- |
-| Side-by-side diff of the working tree | `<leader>gd` |
-| History of the current file / branch | `<leader>gh` / `<leader>gH` |
-| Close Diffview | `<leader>gq` |
-| Hide / show the file tree (inside Diffview) | `<leader>b` |
-| Move into the file tree (inside Diffview) | `<leader>e` |
+| Side-by-side diff of the working tree | `Space` → `g` → `d` |
+| History of the current file / branch | `Space` → `g` → `h` / `Space` → `g` → `Shift + H` |
+| Close Diffview | `Space` → `g` → `q` |
+| Hide / show the file tree (inside Diffview) | `Space` → `b` |
+| Move into the file tree (inside Diffview) | `Space` → `e` |
 | Next / previous changed file (inside Diffview) | `Tab` / `Shift + Tab` |
-| Tree of changed files only (Neo-tree) | `<leader>ge` |
+| Tree of changed files only (Neo-tree) | `Space` → `g` → `e` |
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
 
 ### Not available
 
-* **`Shift + Shift`** (Search Everywhere): terminals never send a lone `Shift` press. Use `Ctrl + Shift + N` or `<leader><space>`.
+* **`Shift + Shift`** (Search Everywhere): terminals never send a lone `Shift` press. Use `Ctrl + Shift + N` or `Space` → `Space`.
 * **Multiple carets** (`Ctrl + Shift + Up/Down`, `Alt + J`): Neovim has no built-in multi-cursor.
 * **`Ctrl + W`** (extend selection): kept as Vim's window prefix. Use `Ctrl + Space` (treesitter selection).
 * **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
@@ -144,6 +144,6 @@ The left side of the diff is the old version and is read-only; edit and paste on
 ## 🛠️ Troubleshooting
 
 1. **Icons show up as squares:** install **JetBrainsMono Nerd Font** on the client machine (your laptop) and select it in your terminal settings.
-2. **Pyright doesn't see your virtualenv's packages:** press `<leader>cv` in your project and pick the `.venv`, or start `nvim` from a terminal where the virtualenv is already activated.
+2. **Pyright doesn't see your virtualenv's packages:** press `Space` → `c` → `v` in your project and pick the `.venv`, or start `nvim` from a terminal where the virtualenv is already activated.
 3. **Mason fails to install `debugpy` on a server:** make sure `python3-venv` is installed (`sudo apt install -y python3-venv` if you have access), or use a local `uv` / `virtualenv`.
 4. **A shortcut does nothing:** your terminal or desktop may be catching it. In Neovim, enter insert mode, press `Ctrl + V` and then the shortcut: if nothing appears, the key never reaches Neovim. Over SSH, the keys are handled by the terminal on your local machine, so install the [`ghostty/`](../ghostty) config there.
