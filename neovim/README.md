@@ -11,7 +11,7 @@ A complete, portable **Neovim** configuration built on **LazyVim** with the **Mo
 * **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
 * **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
 * **Git review:** full-screen side-by-side diffs and commit history with **Diffview.nvim**.
-* **Markdown preview in the editor:** `.md` files open as a preview (formatted headings, tables, code blocks, links). Press `Space` → `u` → `m` to switch to the code (raw Markdown), and again to go back to the preview. In the preview, the line under the cursor shows its code so you can still edit it. Works over SSH.
+* **Markdown preview in the browser (like PyCharm):** `Space` → `c` → `p` opens a live preview of the current `.md` file: a rendered page that updates as you type and follows your scrolling. See [Markdown preview over SSH](#-markdown-preview-over-ssh) for the one-time setup.
 * **Autosave (like PyCharm):** files save 1 second after you stop editing in normal mode, when you switch files, and when the terminal loses focus. Autosave doesn't reformat your code; `Ctrl + S` formats and saves.
 * **Integrated Django debugger:** a ready-made `manage.py runserver --noreload` profile using **nvim-dap** and **debugpy**.
 
@@ -94,7 +94,7 @@ File and text search include hidden and Git-ignored files (for example folders l
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
-| Markdown: switch between preview and code | `Space` → `u` → `m` |
+| Markdown: start / stop the browser preview | `Space` → `c` → `p` |
 
 ### Run & debug (nvim-dap + debugpy)
 
@@ -177,6 +177,27 @@ Two side panels exist: the **file tree** (Neo-tree) and **Diffview's file list**
 * **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
 * **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
 * **Split windows** are turned off on purpose (Diffview keeps its side-by-side layout). Use Ghostty splits instead: `Ctrl + Shift + O` (right) or `Ctrl + Alt + Shift + E` (below). If an extra window ever appears, `Ctrl + W` → `o` keeps only the current one.
+
+---
+
+## 🌐 Markdown preview over SSH
+
+The preview runs a small web server on the machine where Neovim runs, on `localhost:8090`. When you work over SSH, your laptop's browser can reach it through an SSH port forward:
+
+1. **One-time setup on your laptop:** add a `LocalForward` line to the server's entry in `~/.ssh/config`:
+   ```
+   Host my-server
+       HostName server.example.com
+       LocalForward 8090 localhost:8090
+   ```
+   Or connect with `ssh -L 8090:localhost:8090 my-server` instead.
+2. In Neovim, open a `.md` file and press `Space` → `c` → `p`.
+3. Open the URL Neovim shows (it's also copied to your clipboard), usually `http://localhost:8090/page/1`, in your laptop's browser. One browser tab is reused for every Markdown file you preview.
+4. Press `Space` → `c` → `p` again to stop the preview.
+
+When Neovim runs on your own machine (not over SSH), the preview opens in your browser directly.
+
+> The server only listens on `127.0.0.1`, so it isn't reachable from the network. On a server shared with other users, they could open it from their own sessions while it's running.
 
 ---
 

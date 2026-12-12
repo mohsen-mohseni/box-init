@@ -1,143 +1,61 @@
 -- ============================================================
--- Table width
--- Tables narrower than the window are stretched to the full window width,
--- sharing the extra space between columns, so tables line up with each
--- other. Tables wider than the window are left to render-markdown, which
--- wraps their cells to fit.
+-- Markdown preview in a browser (like PyCharm's preview pane)
+--
+-- Space -> c -> p starts / stops a live preview: a rendered page that
+-- updates as you type and follows your scrolling.
+--
+-- The preview server listens on 127.0.0.1:8090 on the machine running
+-- Neovim. Over SSH, forward that port to your laptop once (see
+-- neovim/README.md), then open the URL Neovim shows (it is also copied to
+-- your clipboard).
 -- ============================================================
 
-local PADDING = 1 -- must match pipe_table.padding below
+local PORT = "8090"
 
-local function cell_text_width(node, buf)
-  local ok, text = pcall(vim.treesitter.get_node_text, node, buf)
-  if not ok then
-    return 0
+-- Called by markdown-preview.nvim with the page URL instead of opening a
+-- browser on the server
+function _G.box_init_markdown_preview_open(url)
+  if not (vim.env.SSH_CONNECTION or vim.env.SSH_TTY) and vim.ui.open then
+    vim.ui.open(url)
+    return
   end
-  text = vim.trim(text):gsub("`", ""):gsub("%*%*", "")
-  return vim.fn.strdisplaywidth(text)
-end
-
-local function row_cells(row)
-  local cells = {}
-  for child in row:iter_children() do
-    if child:type() == "pipe_table_cell" then
-      cells[#cells + 1] = child
-    end
-  end
-  return cells
-end
-
--- Target content width per column, or nil when the table should be left alone
-local cache = {}
-local function column_targets(tbl, buf)
-  local win = vim.api.nvim_get_current_win()
-  local info = vim.fn.getwininfo(win)[1]
-  local budget = vim.api.nvim_win_get_width(win) - (info and info.textoff or 0)
-  local key = table.concat({ buf, vim.b[buf].changedtick, tbl:id(), budget }, ":")
-  if cache[key] ~= nil then
-    return cache[key] or nil
-  end
-
-  local natural = {} ---@type integer[]
-  for row in tbl:iter_children() do
-    local kind = row:type()
-    if kind == "pipe_table_header" or kind == "pipe_table_row" then
-      for i, cell in ipairs(row_cells(row)) do
-        natural[i] = math.max(natural[i] or 0, cell_text_width(cell, buf))
-      end
-    end
-  end
-
-  local ncols = #natural
-  local targets = false
-  if ncols > 0 then
-    local available = budget - (ncols + 1) - 2 * PADDING * ncols
-    local used = 0
-    for _, w in ipairs(natural) do
-      used = used + w
-    end
-    if used < available then
-      -- water-fill: equal shares, but never narrower than the content
-      targets = {}
-      local locked, free, rest = {}, ncols, available
-      local changed = true
-      while changed and free > 0 do
-        changed = false
-        local share = math.floor(rest / free)
-        for i, w in ipairs(natural) do
-          if not locked[i] and w > share then
-            locked[i], targets[i] = true, w
-            rest, free, changed = rest - w, free - 1, true
-          end
-        end
-      end
-      local share = free > 0 and math.floor(rest / free) or 0
-      local leftover = rest - share * free
-      for i = 1, ncols do
-        if not locked[i] then
-          targets[i] = share + (leftover > 0 and 1 or 0)
-          leftover = leftover - 1
-        end
-      end
-    end
-  end
-
-  if vim.tbl_count(cache) > 200 then
-    cache = {}
-  end
-  cache[key] = targets
-  return targets or nil
-end
-
-local function cell_offset(ctx)
-  local cell = ctx.node
-  local row = cell:parent()
-  local tbl = row and row:parent()
-  if not tbl or tbl:type() ~= "pipe_table" then
-    return 0
-  end
-  local buf = vim.api.nvim_get_current_buf()
-  local targets = column_targets(tbl, buf)
-  if not targets then
-    return 0
-  end
-  for i, c in ipairs(row_cells(row)) do
-    if c:equal(cell) then
-      return math.max(0, (targets[i] or 0) - cell_text_width(cell, buf))
-    end
-  end
-  return 0
+  local local_url = url:gsub("^http://[^/]+", "http://localhost:" .. PORT)
+  pcall(vim.fn.setreg, "+", local_url)
+  vim.notify("Open in your browser (URL copied):\n" .. local_url, vim.log.levels.INFO, { title = "Markdown Preview" })
 end
 
 return {
-  -- Formatted Markdown view inside Neovim (headings, tables, code blocks,
-  -- lists, links). Works over SSH; no browser needed.
-  -- The line under the cursor shows raw Markdown so you can still edit it.
-  -- Toggle preview / code: Space -> u -> m
   {
-    "MeanderingProgrammer/render-markdown.nvim",
+    "iamcco/markdown-preview.nvim",
+    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
     ft = { "markdown" },
-    opts = {
-      code = {
-        sign = false,
-        width = "block",
-        right_pad = 1,
-      },
-      heading = {
-        sign = false,
-      },
-      pipe_table = {
-        padding = PADDING,
-        cell_offset = cell_offset,
+    -- Downloads a prebuilt preview server (no Node.js needed). Runs as a
+    -- shell command so Lazy waits for the download to finish.
+    build = "cd app && ./install.sh",
+    init = function()
+      vim.g.mkdp_port = PORT
+      vim.g.mkdp_open_to_the_world = 0 -- only reachable through localhost
+      vim.g.mkdp_auto_close = 0 -- keep the preview when switching to other files
+      vim.g.mkdp_combine_preview = 1 -- reuse one browser tab for every Markdown file
+      vim.g.mkdp_combine_preview_auto_refresh = 1
+      vim.g.mkdp_page_title = "${name}"
+      vim.cmd([[
+        function! BoxInitMarkdownPreviewOpen(url)
+          call v:lua.box_init_markdown_preview_open(a:url)
+        endfunction
+      ]])
+      vim.g.mkdp_browserfunc = "BoxInitMarkdownPreviewOpen"
+    end,
+    keys = {
+      {
+        "<leader>cp",
+        "<cmd>MarkdownPreviewToggle<cr>",
+        ft = "markdown",
+        desc = "Markdown Preview (browser)",
       },
     },
-    config = function(_, opts)
-      require("render-markdown").setup(opts)
-      Snacks.toggle({
-        name = "Render Markdown",
-        get = require("render-markdown").get,
-        set = require("render-markdown").set,
-      }):map("<leader>um")
+    config = function()
+      vim.cmd([[do FileType]])
     end,
   },
 }
