@@ -83,6 +83,10 @@ end, { desc = "Go to Declaration or Usages (Mouse)", silent = true })
 map("n", "<C-A-b>", vim.lsp.buf.implementation, { desc = "Go to Implementation" })
 map("n", "<C-S-b>", vim.lsp.buf.type_definition, { desc = "Go to Type Declaration" })
 
+-- Shift + mouse wheel: scroll horizontally (Neovim's default is a page up/down)
+map({ "n", "i", "v" }, "<S-ScrollWheelUp>", "<ScrollWheelLeft>", { desc = "Scroll Left" })
+map({ "n", "i", "v" }, "<S-ScrollWheelDown>", "<ScrollWheelRight>", { desc = "Scroll Right" })
+
 -- Shift+Alt+Left/Right and mouse Back/Forward buttons: Navigate Back / Forward
 map("n", "<M-S-Left>", "<C-o>", { desc = "Navigate Back" })
 map("n", "<M-S-Right>", "<C-i>", { desc = "Navigate Forward" })

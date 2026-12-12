@@ -44,6 +44,7 @@ The **Leader** key is `<Space>`; press it and wait for a popup listing every Laz
 | Go to implementation | `Ctrl + Alt + B` |
 | Go to type declaration | `Ctrl + Shift + B` |
 | Navigate back / forward | `Shift + Alt + Left/Right`, mouse back/forward buttons |
+| Scroll horizontally | `Shift + mouse wheel` |
 | Find usages | `Shift + Alt + 7` / `Ctrl + Alt + 7` |
 | Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `<leader>ci`; outgoing: `<leader>cO`) |
 | Quick documentation / parameter info | `Ctrl + Q` / `Ctrl + P` |
