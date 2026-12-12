@@ -3,6 +3,13 @@ return {
   {
     "nvim-neo-tree/neo-tree.nvim",
     opts = {
+      -- No splits: `s` / `S` open the file in the current window like Enter
+      window = {
+        mappings = {
+          ["s"] = "open",
+          ["S"] = "open",
+        },
+      },
       filesystem = {
         follow_current_file = {
           enabled = true,

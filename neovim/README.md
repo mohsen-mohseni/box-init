@@ -128,6 +128,7 @@ The left side of the diff is the old version and is read-only; edit and paste on
 * **`Ctrl + W`** (extend selection): kept as Vim's window prefix. Use `Ctrl + Space` (treesitter selection).
 * **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
 * **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
+* **Split windows** are turned off on purpose (Diffview keeps its side-by-side layout). Use Ghostty splits instead: `Ctrl + Shift + O` (right) or `Ctrl + Alt + Shift + E` (below). If an extra window ever appears, `Ctrl + W` → `o` keeps only the current one.
 
 ---
 
