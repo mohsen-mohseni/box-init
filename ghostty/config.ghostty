@@ -56,8 +56,18 @@ keybind = ctrl+alt+shift+j=write_screen_file:paste
 keybind = ctrl+shift+n=unbind
 
 # Alt+1/5/6/9: Neovim tool windows | Ghostty go to tab
-# Switch tabs with Ctrl+Tab, Ctrl+Shift+Tab or Ctrl+Shift+Left/Right instead.
+# Switch tabs with Ctrl+Tab or Ctrl+Shift+Tab instead.
 keybind = alt+1=unbind
 keybind = alt+5=unbind
 keybind = alt+6=unbind
 keybind = alt+9=unbind
+
+# ------------------------------------------------------------
+# Move between splits with Ctrl+Shift+Arrow
+# Ghostty's default, Ctrl+Alt+Arrow, is GNOME's "switch workspace".
+# Ctrl+Shift+Left/Right used to switch tabs; Ctrl+Tab still does.
+# ------------------------------------------------------------
+keybind = ctrl+shift+left=goto_split:left
+keybind = ctrl+shift+right=goto_split:right
+keybind = ctrl+shift+up=goto_split:up
+keybind = ctrl+shift+down=goto_split:down
