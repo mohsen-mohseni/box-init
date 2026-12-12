@@ -276,6 +276,17 @@ map("n", "<M-9>", function()
 end, { desc = "Git Tool Window" })
 
 -- ============================================================
+-- No split windows (use Ghostty splits instead). Diffview still uses its
+-- own side-by-side layout. Ctrl+W o / Ctrl+W q still close extra windows.
+-- ============================================================
+for _, key in ipairs({ "<leader>-", "<leader>|" }) do
+  pcall(vim.keymap.del, "n", key)
+end
+for _, key in ipairs({ "s", "S", "v", "n", "^", "<C-s>", "<C-v>", "<C-n>", "<C-^>" }) do
+  map("n", "<C-w>" .. key, "<Nop>", { desc = "which_key_ignore" })
+end
+
+-- ============================================================
 -- Git Diff Review (Diffview)
 -- ============================================================
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Git Diffview: Working Tree" })
