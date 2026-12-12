@@ -9,6 +9,8 @@
 
 Neovim shows the page's URL and copies it to your clipboard. On your own machine the page opens in your browser directly. Over SSH you need a tunnel, described below.
 
+The Markdown page uses 95% of the browser window's width. To change it, edit `PAGE_WIDTH` at the top of [`config/lua/plugins/markdown.lua`](../config/lua/plugins/markdown.lua) (for example `"80%"` or `"1400px"`), run `./setup.sh` and restart Neovim.
+
 ## Over SSH: the tunnel
 
 The preview runs on the server. Your laptop's browser can only reach it through an **SSH tunnel**. Keep the tunnel separate from your normal SSH sessions and start it only when you want a preview: your work terminals stay plain SSH, and a dropped tunnel never affects them.
