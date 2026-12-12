@@ -189,25 +189,38 @@ Two side panels exist: the **file tree** (Neo-tree) and **Diffview's file list**
 | `.md` | `8090` | Rendered page that updates live as you type and follows your scrolling |
 | `.html` | `8091` | The page with its CSS, JS and images (the file's folder is served); refresh the browser after saving |
 
-The preview runs a small web server on the machine where Neovim runs. When you work over SSH, your laptop's browser reaches it through SSH port forwarding:
+The preview runs a small web server on the machine where Neovim runs. When you work over SSH, your laptop's browser can't reach that server by itself: it needs an **SSH tunnel** that carries the preview from the server to your laptop.
 
-1. **One-time setup on your laptop:** add `LocalForward` lines to the server's entry in `~/.ssh/config`, then reconnect:
+Keep the tunnel **separate from your normal SSH sessions** and start it only when you want a preview. Your work terminals stay plain SSH (open as many as you like, no warnings), and a dropped tunnel never affects them.
+
+**One-time setup on your laptop:** add a second entry for the same server to `~/.ssh/config`, used only for the tunnel. Leave your normal entry as it is, without `LocalForward` lines.
+
+```
+Host my-server-preview
+    HostName server.example.com      # same as your normal entry
+    User your-user                   # same as your normal entry
+    LocalForward 8090 localhost:8090
+    LocalForward 8091 localhost:8091
+    ServerAliveInterval 15
+    ExitOnForwardFailure yes
+```
+
+**Each time you want a preview:**
+
+1. In a laptop terminal, start the tunnel and leave it open:
+   ```bash
+   ssh -N my-server-preview
    ```
-   Host my-server
-       HostName server.example.com
-       LocalForward 8090 localhost:8090
-       LocalForward 8091 localhost:8091
-   ```
-   Or connect with `ssh -L 8090:localhost:8090 -L 8091:localhost:8091 my-server`.
+   `-N` means "tunnel only, no shell". On a flaky connection, use `autossh -M 0 -N my-server-preview` instead (install `autossh` first); it reconnects by itself.
 2. In Neovim, open the file and press `Space` → `c` → `p`.
 3. Open the URL Neovim shows (it's also copied to your clipboard) in your laptop's browser, for example `http://localhost:8090/page/1`.
-4. Press `Space` → `c` → `p` again to stop the preview. Quitting Neovim also stops it.
+4. When done, press `Space` → `c` → `p` again to stop the preview (quitting Neovim also stops it), and `Ctrl + C` in the tunnel terminal.
 
-When Neovim runs on your own machine (not over SSH), the preview opens in your browser directly.
+**Without a tunnel:** nothing breaks. Neovim works normally and `Space` → `c` → `p` still starts the preview on the server, but your laptop's browser can't reach it and shows "This site can't be reached" for `localhost:8090`. Start the tunnel and reload the page; you don't need to restart the preview. If the tunnel drops, the preview keeps running; start the tunnel again and reload.
+
+When Neovim runs on your own machine (not over SSH), no tunnel is needed: the preview opens in your browser directly.
 
 > The servers only listen on `127.0.0.1`, so they aren't reachable from the network. On a server shared with other users, they could open them from their own sessions while a preview is running. The HTML preview serves every file in the HTML file's folder.
-
-If you open a second SSH session to the same server, it may print `bind: Address already in use`; that's harmless, the first session already provides the forward.
 
 ---
 
