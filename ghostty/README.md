@@ -15,7 +15,7 @@ Installs and configures the fast **Ghostty** terminal for backend development an
   | `Ctrl + Shift + A` | Find Action | `Ctrl + Alt + Shift + A` (select all) |
   | `Ctrl + Shift + J` | Join Lines | `Ctrl + Alt + Shift + J` (save scrollback to file) |
   | `Ctrl + Shift + N` | Go to File | new window: use the command palette |
-  | `Alt + 1 / 5 / 6 / 9` | Tool windows | switch tabs with `Ctrl + Tab` or `Ctrl + Shift + Left/Right` |
+  | `Alt + 1 / 5 / 6 / 9` | Tool windows | switch tabs with `Ctrl + Tab` / `Ctrl + Shift + Tab` |
 
   Every Ghostty action is also available from the command palette, `Ctrl + Shift + P`.
 
@@ -29,18 +29,18 @@ Ghostty's built-in Linux shortcuts, with this config's changes. Use **splits and
 | :--- | :--- |
 | New split to the right | `Ctrl + Shift + O` |
 | New split below | `Ctrl + Alt + Shift + E` |
-| Move to the split left / right / above / below | `Ctrl + Alt + Arrow` |
+| Move to the split left / right / above / below | `Ctrl + Shift + Arrow` |
 | Zoom the current split (full size) / back | `Ctrl + Shift + Enter` |
 | Close the current split or tab | `Ctrl + Shift + W` |
 
-Resize a split by dragging its border with the mouse. GNOME may catch `Ctrl + Alt + Left/Right` (switch workspace); click the split you want instead, or free the keys in GNOME's keyboard settings.
+Resize a split by dragging its border with the mouse. Moving between splits uses `Ctrl + Shift + Arrow` instead of Ghostty's default `Ctrl + Alt + Arrow`, which GNOME uses to switch workspaces.
 
 **Tabs & windows**
 
 | Action | Shortcut |
 | :--- | :--- |
 | New tab | `Ctrl + Shift + T` |
-| Next / previous tab | `Ctrl + Tab` / `Ctrl + Shift + Tab` (also `Ctrl + Shift + Right/Left`) |
+| Next / previous tab | `Ctrl + Tab` / `Ctrl + Shift + Tab` |
 | Go to tab 2, 3, 4, 7, 8 | `Alt + <number>` (`Alt + 1/5/6/9` belong to Neovim) |
 | New window | command palette (`Ctrl + Shift + N` belongs to Neovim) |
 | Full screen | `Ctrl + Enter` |
