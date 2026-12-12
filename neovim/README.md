@@ -68,6 +68,8 @@ Shortcuts written like `Space` → `g` → `d` are pressed **one after another**
 | Find next / previous | `F3` / `Shift + F3` |
 | Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `Space` → `/`) |
 
+File and text search include hidden and Git-ignored files (for example folders listed in `.git/info/exclude`), but always skip caches, virtualenvs and build output (`__pycache__`, `.venv`, `node_modules`, ...). Inside the search window, `Alt + H` toggles hidden files and `Alt + I` toggles ignored files.
+
 ### Editing
 
 | Action | Shortcut |
