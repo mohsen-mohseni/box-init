@@ -135,4 +135,4 @@ The list of changed files on the left of a Git diff.
 * **`Ctrl + W`** (extend selection): kept as Vim's window key. Use `Ctrl + Space`.
 * **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
 * **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
-* **Split windows** are off on purpose (Diffview keeps its layout). Use Ghostty splits: `Ctrl + Shift + O` (right), `Ctrl + Alt + Shift + E` (below). If an extra window appears, `Ctrl + W` → `o` keeps only the current one.
+* **Split windows** are off on purpose (Diffview keeps its layout). Use Ghostty splits: `Ctrl + Shift + O` (right), `Ctrl + Alt + Shift + E` (below); see [Ghostty shortcuts](../../ghostty/README.md#️-useful-shortcuts). If an extra window appears, `Ctrl + W` → `o` keeps only the current one.
