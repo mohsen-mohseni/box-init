@@ -48,7 +48,8 @@ Shortcuts written like `Space` → `g` → `d` are pressed **one after another**
 | Navigate back / forward | `Shift + Alt + Left/Right`, mouse back/forward buttons |
 | Scroll horizontally | `Shift + mouse wheel` |
 | Find usages | `Shift + Alt + 7` / `Ctrl + Alt + 7` |
-| Call hierarchy (incoming calls) | `Ctrl + Alt + H` (also `Space` → `c` → `i`; outgoing: `Space` → `c` → `Shift + O`) |
+| Call hierarchy: who calls this (incoming) | `Ctrl + Alt + H` or `Space` → `c` → `i` |
+| Call hierarchy: what this calls (outgoing) | `Space` → `c` → `Shift + O` |
 | Quick documentation / parameter info | `Ctrl + Q` / `Ctrl + P` |
 | Next / previous error | `F2` / `Shift + F2` |
 | Next / previous occurrence in results | `Shift + Alt + Down/Up` |
@@ -88,8 +89,6 @@ Shortcuts written like `Space` → `g` → `d` are pressed **one after another**
 | :--- | :--- |
 | Previous / next tab | `Alt + Left/Right` |
 | Close tab | `Ctrl + F4` |
-| Open / close the project tree | `Alt + 1` or `Space` → `e` (inside the tree: `q` closes, `?` lists its keys) |
-| Reveal current file in the tree | `Shift + Alt + 1` or `Alt + F1` |
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
@@ -116,12 +115,57 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 | Side-by-side diff of the working tree | `Space` → `g` → `d` |
 | History of the current file / branch | `Space` → `g` → `h` / `Space` → `g` → `Shift + H` |
 | Close Diffview | `Space` → `g` → `q` |
-| Hide / show the file tree (inside Diffview) | `Space` → `b` |
-| Move into the file tree (inside Diffview) | `Space` → `e` |
-| Next / previous changed file (inside Diffview) | `Tab` / `Shift + Tab` |
-| Tree of changed files only (Neo-tree) | `Space` → `g` → `e` |
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
+Keys for Diffview's file list are under **Side panels** below.
+
+### Side panels
+
+Two side panels exist: the **file tree** (Neo-tree) and **Diffview's file list**. They open on the left; your code stays on the right.
+
+**Opening and moving around**
+
+| Action | Shortcut |
+| :--- | :--- |
+| Open / close the file tree | `Space` → `e` or `Alt + 1` |
+| Show the current file in the tree | `Shift + Alt + 1` or `Alt + F1` |
+| Tree of changed files only (Git) | `Space` → `g` → `e` |
+| Move from the code to the panel | `Ctrl + H` |
+| Move from the panel to the code | `Ctrl + L` |
+| Click into either side | Mouse click |
+
+**Inside the file tree (Neo-tree)**
+
+| Action | Shortcut |
+| :--- | :--- |
+| Open file / expand folder | `Enter`, `l` or double-click |
+| Collapse folder / collapse all | `h` / `z` |
+| New file (end the name with `/` for a folder) | `a` |
+| Rename / delete | `r` / `d` |
+| Copy / cut / paste | `y` / `x` / `p` |
+| Copy the file's path to the clipboard | `Shift + Y` |
+| Filter files by name | `/` |
+| Show / hide hidden files | `Shift + H` |
+| Refresh | `Shift + R` |
+| Switch view: files / open buffers / Git changes | `<` / `>` |
+| Close the tree | `q` |
+| List every key | `?` |
+
+**Inside Diffview's file list**
+
+| Action | Shortcut |
+| :--- | :--- |
+| Open the diff of a file | `Enter`, `o`, `l` or double-click |
+| Next / previous changed file | `Tab` / `Shift + Tab` |
+| Stage / unstage a file | `-` or `s` |
+| Stage all / unstage all | `Shift + S` / `Shift + U` |
+| Discard a file's changes (restore the left side) | `Shift + X` |
+| Hide / show the file list | `Space` → `b` |
+| Move into the file list | `Space` → `e` |
+| Switch between list and tree view | `i` |
+| Refresh | `Shift + R` |
+| List every key | `g` → `?` |
+| Close Diffview | `Space` → `g` → `q` |
 
 ### Not available
 

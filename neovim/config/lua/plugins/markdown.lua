@@ -12,6 +12,11 @@ return {
         width = "block",
         right_pad = 1,
       },
+      -- Same width for every table: each column is at least half the
+      -- window (number column and borders excluded), set at startup.
+      pipe_table = {
+        min_width = math.floor((vim.o.columns - 8 - 7) / 2),
+      },
       heading = {
         sign = false,
       },
