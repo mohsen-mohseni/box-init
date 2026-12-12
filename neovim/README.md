@@ -11,7 +11,7 @@ A complete, portable **Neovim** configuration built on **LazyVim** with the **Mo
 * **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
 * **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
 * **Git review:** full-screen side-by-side diffs and commit history with **Diffview.nvim**.
-* **Markdown preview in the editor:** `.md` files open formatted (headings, tables, code blocks, links), and the line under the cursor stays raw so you can edit it. Works over SSH.
+* **Markdown preview in the editor:** `.md` files open as a preview (formatted headings, tables, code blocks, links). Press `Space` → `u` → `m` to switch to the code (raw Markdown), and again to go back to the preview. In the preview, the line under the cursor shows its code so you can still edit it. Works over SSH.
 * **Autosave (like PyCharm):** files save 1 second after you stop editing in normal mode, when you switch files, and when the terminal loses focus. Autosave doesn't reformat your code; `Ctrl + S` formats and saves.
 * **Integrated Django debugger:** a ready-made `manage.py runserver --noreload` profile using **nvim-dap** and **debugpy**.
 
@@ -93,7 +93,7 @@ Shortcuts written like `Space` → `g` → `d` are pressed **one after another**
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
-| Markdown: formatted / raw view | `Space` → `u` → `m` |
+| Markdown: switch between preview and code | `Space` → `u` → `m` |
 
 ### Run & debug (nvim-dap + debugpy)
 
