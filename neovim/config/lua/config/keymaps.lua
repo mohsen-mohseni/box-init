@@ -158,9 +158,24 @@ map("n", "<F3>", "n", { desc = "Find Next" })
 map("n", "<S-F3>", "N", { desc = "Find Previous" })
 
 -- Ctrl+Shift+F / Ctrl+Shift+R: Find / Replace in project
-map({ "n", "i" }, "<C-S-f>", function()
-  LazyVim.pick("live_grep")()
-end, { desc = "Find in Files" })
+-- Uses ripgrep when available (detected once at startup in options.lua),
+-- else git grep inside a Git repo, else grep into the quickfix list.
+local function find_in_files()
+  if vim.g.search_tools.rg then
+    LazyVim.pick("live_grep")()
+  elseif vim.fs.root(0, ".git") then
+    Snacks.picker.git_grep()
+  else
+    vim.ui.input({ prompt = "Find in files: " }, function(text)
+      if text and text ~= "" then
+        vim.cmd("silent grep! " .. vim.fn.shellescape(text))
+        vim.cmd("copen")
+      end
+    end)
+  end
+end
+map({ "n", "i" }, "<C-S-f>", find_in_files, { desc = "Find in Files" })
+map("n", "<leader>/", find_in_files, { desc = "Find in Files" })
 map({ "n", "i" }, "<C-S-r>", function()
   require("grug-far").open()
 end, { desc = "Replace in Files" })

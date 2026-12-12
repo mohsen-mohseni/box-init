@@ -46,32 +46,52 @@ mkdir -p "$NVIM_INSTALL_DIR"
 tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_INSTALL_DIR" --strip-components=1
 ln -sf "$NVIM_INSTALL_DIR/bin/nvim" "$BIN_DIR/nvim"
 
-# 2. Install ripgrep (rg) for Telescope live grep (Rootless)
+# Find a release asset URL on GitHub: try the API first, then fall back to the
+# "latest" redirect (works when the API rate limit is hit).
+# Usage: github_asset_url <owner/repo> <asset-name-prefix> <asset-suffix>
+github_asset_url() {
+    local repo="$1" prefix="$2" suffix="$3" url tag
+    url=$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest" 2>/dev/null \
+        | grep -oE "https://github.com/${repo}/releases/download/[^\"]+/${prefix}[^\"/]*${suffix}" \
+        | head -n 1 || true)
+    if [[ -z "$url" ]]; then
+        tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest" 2>/dev/null \
+            | sed -E 's#.*/tag/##' || true)
+        [[ -n "$tag" && "$tag" != http* ]] && url="https://github.com/${repo}/releases/download/${tag}/${prefix}${tag}-${suffix}"
+    fi
+    echo "$url"
+}
+
+# Install a single binary from a GitHub release tarball into $BIN_DIR.
+# Usage: install_from_release <binary> <owner/repo> <asset-name-prefix> <asset-suffix>
+install_from_release() {
+    local bin="$1" url
+    url=$(github_asset_url "$2" "$3" "$4")
+    if [[ -n "$url" ]] && curl -fsSL "$url" -o "$TMP_DIR/$bin.tar.gz"; then
+        mkdir -p "$TMP_DIR/$bin"
+        tar -xzf "$TMP_DIR/$bin.tar.gz" -C "$TMP_DIR/$bin"
+        find "$TMP_DIR/$bin" -name "$bin" -type f -exec cp {} "$BIN_DIR/$bin" \;
+        chmod +x "$BIN_DIR/$bin"
+        echo "   ✅ $("$BIN_DIR/$bin" --version | head -n 1)"
+    else
+        echo "   ⚠️  Could not download $bin; Neovim will fall back to slower tools."
+    fi
+}
+
+# 2. Install ripgrep (rg) for fast text search (Rootless)
 if ! command -v rg >/dev/null 2>&1; then
     echo "==> Installing ripgrep (rg) into $BIN_DIR..."
-    RG_URL=$(curl -fsSL https://api.github.com/repos/BurntSushi/ripgrep/releases/latest \
-        | grep -oE "https://github.com/BurntSushi/ripgrep/releases/download/[^\"]+${RG_ARCH}\.tar\.gz" \
-        | head -n 1 || true)
-    if [[ -n "$RG_URL" ]]; then
-        curl -fsSL "$RG_URL" -o "$TMP_DIR/rg.tar.gz"
-        tar -xzf "$TMP_DIR/rg.tar.gz" -C "$TMP_DIR"
-        find "$TMP_DIR" -name "rg" -type f -exec cp {} "$BIN_DIR/rg" \;
-        chmod +x "$BIN_DIR/rg"
-    fi
+    install_from_release rg BurntSushi/ripgrep "ripgrep-" "${RG_ARCH}.tar.gz"
+else
+    echo "==> ripgrep found: $(command -v rg)"
 fi
 
-# 3. Install fd for fast Telescope file search (Rootless)
-if ! command -v fd >/dev/null 2>&1; then
+# 3. Install fd for fast file search (Rootless)
+if ! command -v fd >/dev/null 2>&1 && ! command -v fdfind >/dev/null 2>&1; then
     echo "==> Installing fd into $BIN_DIR..."
-    FD_URL=$(curl -fsSL https://api.github.com/repos/sharkdp/fd/releases/latest \
-        | grep -oE "https://github.com/sharkdp/fd/releases/download/[^\"]+${FD_ARCH}\.tar\.gz" \
-        | head -n 1 || true)
-    if [[ -n "$FD_URL" ]]; then
-        curl -fsSL "$FD_URL" -o "$TMP_DIR/fd.tar.gz"
-        tar -xzf "$TMP_DIR/fd.tar.gz" -C "$TMP_DIR"
-        find "$TMP_DIR" -name "fd" -type f -exec cp {} "$BIN_DIR/fd" \;
-        chmod +x "$BIN_DIR/fd"
-    fi
+    install_from_release fd sharkdp/fd "fd-" "${FD_ARCH}.tar.gz"
+else
+    echo "==> fd found: $(command -v fd || command -v fdfind)"
 fi
 
 # 4. Install tree-sitter CLI binary for nvim-treesitter (Rootless)

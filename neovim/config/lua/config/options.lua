@@ -40,3 +40,40 @@ if vim.env.SSH_CONNECTION or vim.env.SSH_TTY then
     paste = { ["+"] = last_yank, ["*"] = last_yank },
   }
 end
+
+-- ============================================================
+-- Search tools: detected once at startup, best available wins
+--   text search: ripgrep (rg) -> git grep (in Git repos) -> grep
+--   file search: fd -> rg -> find (Snacks picks this order itself)
+-- ============================================================
+local has_rg = vim.fn.executable("rg") == 1
+local has_fd = vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
+vim.g.search_tools = { rg = has_rg, fd = has_fd }
+
+if has_rg then
+  opt.grepprg = "rg --vimgrep --smart-case --hidden --glob=!.git"
+  opt.grepformat = "%f:%l:%c:%m"
+else
+  opt.grepprg = "grep -rnI --exclude-dir=.git --exclude-dir=.venv --exclude-dir=node_modules $* ."
+  opt.grepformat = "%f:%l:%m"
+end
+
+if not (has_rg and has_fd) then
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "VeryLazy",
+    once = true,
+    callback = function()
+      local missing = {}
+      if not has_rg then
+        table.insert(missing, "ripgrep (rg)")
+      end
+      if not has_fd then
+        table.insert(missing, "fd")
+      end
+      vim.notify(
+        "Not found: " .. table.concat(missing, ", ") .. ". Using slower fallbacks; run neovim/setup.sh to install.",
+        vim.log.levels.WARN
+      )
+    end,
+  })
+end
