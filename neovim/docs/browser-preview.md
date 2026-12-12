@@ -30,18 +30,24 @@ Host my-server-preview
     LocalForward 8091 localhost:8091
     ServerAliveInterval 15
     ExitOnForwardFailure yes
+    LogLevel ERROR                   # hide "channel N: open failed" messages
 ```
 
 **Each time:**
 
-1. In a laptop terminal, start the tunnel and leave it open:
+1. On your laptop, start the tunnel in the background. It opens no shell on the server and returns your terminal right away:
    ```bash
-   ssh -N my-server-preview
+   ssh -f -N my-server-preview
    ```
-   On a flaky connection, use `autossh -M 0 -N my-server-preview` instead; it reconnects by itself.
+   On a flaky connection, use `autossh -M 0 -f -N my-server-preview` instead; it reconnects by itself.
 2. In Neovim, press `Space` → `c` → `p`.
 3. Open the URL Neovim shows, for example `http://localhost:8090/page/1`.
-4. When done, press `Space` → `c` → `p` again, and `Ctrl + C` in the tunnel terminal.
+4. When done, press `Space` → `c` → `p` again to stop the preview, and close the tunnel:
+   ```bash
+   pkill -f my-server-preview
+   ```
+
+To watch the tunnel instead, leave out `-f`: it then stays in the foreground and `Ctrl + C` closes it.
 
 ## Without a tunnel
 
