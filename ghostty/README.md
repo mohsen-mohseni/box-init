@@ -43,7 +43,7 @@ Resize a split by dragging its border with the mouse. Moving between splits uses
 | Next / previous tab | `Ctrl + Tab` / `Ctrl + Shift + Tab` |
 | Go to tab 2, 3, 4, 7, 8 | `Alt + <number>` (`Alt + 1/5/6/9` belong to Neovim) |
 | New window | command palette (`Ctrl + Shift + N` belongs to Neovim) |
-| Full screen | `Ctrl + Enter` |
+| Full screen | `F11` |
 
 **Text, scrolling & search**
 
