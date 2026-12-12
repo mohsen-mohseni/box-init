@@ -31,7 +31,7 @@ Ghostty's built-in Linux shortcuts, with this config's changes. Use **splits and
 | New split below | `Ctrl + Alt + Shift + E` |
 | Move to the split left / right / above / below | `Ctrl + Shift + Arrow` |
 | Zoom the current split (full size) / back | `Ctrl + Shift + Enter` |
-| Close the current split or tab | `Ctrl + Shift + W` |
+| Close the current split (the last one closes the tab) | `Ctrl + Shift + W`, or `exit` / `Ctrl + D` in the shell |
 
 Resize a split by dragging its border with the mouse. Moving between splits uses `Ctrl + Shift + Arrow` instead of Ghostty's default `Ctrl + Alt + Arrow`, which GNOME uses to switch workspaces.
 
