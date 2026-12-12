@@ -75,3 +75,6 @@ keybind = ctrl+shift+down=goto_split:down
 # Full screen with F11 (like most Linux apps) instead of Ctrl+Enter
 keybind = f11=toggle_fullscreen
 keybind = ctrl+enter=unbind
+
+# Ctrl+Shift+W closes only the focused split (the last one closes the tab)
+keybind = ctrl+shift+w=close_surface
