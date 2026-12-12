@@ -5,7 +5,8 @@ A complete, portable **Neovim** configuration built on **LazyVim** with the **Mo
 ---
 
 ## ✨ Key features
-* **Fully isolated (rootless) install:** the official Neovim binary plus `ripgrep`, `fd` and `tree-sitter` go into `~/.local/bin`.
+* **Fully isolated (rootless) install:** the official Neovim binary plus `ripgrep`, `fd` and `tree-sitter` go into `~/.local/bin` (skipped when already installed).
+* **Fast search tools, checked once at startup:** text search uses **ripgrep** and file search uses **fd**; both skip `.gitignore`d files such as `.venv`. If one is missing, Neovim falls back automatically (`git grep` or `grep` for text, `rg` or `find` for files) and shows a one-time warning.
 * **PyCharm keymap:** the same shortcuts as PyCharm's "Default for GNOME" keymap (see **Shortcuts** below).
 * **Python & Django code intelligence:** **Pyright** for semantic navigation and **Ruff** for very fast linting and formatting.
 * **Call hierarchy:** see which functions call the one under the cursor (`Ctrl + Alt + H`), useful in service-layer architectures.
