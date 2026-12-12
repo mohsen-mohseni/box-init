@@ -63,6 +63,9 @@ Files save automatically 1 second after you stop editing, when you switch files 
 | :--- | :--- |
 | Previous / next tab | `Alt + Left/Right` |
 | Close tab | `Ctrl + F4` |
+| Close a side-by-side window (never the last one) | `Ctrl + W` → `c` |
+| Keep only the current window, close the others | `Ctrl + W` → `o` |
+| Move to the window on the left / right | `Ctrl + H` / `Ctrl + L` |
 | Terminal | `Alt + F12` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
@@ -135,4 +138,4 @@ The list of changed files on the left of a Git diff.
 * **`Ctrl + W`** (extend selection): kept as Vim's window key. Use `Ctrl + Space`.
 * **`Ctrl + Shift + Q`** (switch case): Ghostty quits on this key. Use Vim's `~` / `gu` / `gU`.
 * **`Ctrl + = / -`** (fold): kept for terminal zoom. Use Vim's `zo` / `zc` / `zR` / `zM`.
-* **Split windows** are off on purpose (Diffview keeps its layout). Use Ghostty splits: `Ctrl + Shift + O` (right), `Ctrl + Alt + Shift + E` (below); see [Ghostty shortcuts](../../ghostty/README.md#️-useful-shortcuts). If an extra window appears, `Ctrl + W` → `o` keeps only the current one.
+* **Split windows** are off on purpose (Diffview keeps its layout). Use Ghostty splits: `Ctrl + Shift + O` (right), `Ctrl + Alt + Shift + E` (below); see [Ghostty shortcuts](../../ghostty/README.md#️-useful-shortcuts). If an extra window still appears (for example from a plugin), close it with `Ctrl + W` → `c`, or keep only the current one with `Ctrl + W` → `o`.
