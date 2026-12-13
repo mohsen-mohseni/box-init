@@ -67,6 +67,7 @@ Files save automatically 1 second after you stop editing, when you switch files 
 | Keep only the current window, close the others | `Ctrl + W` → `o` |
 | Move to the window on the left / right | `Ctrl + H` / `Ctrl + L` |
 | Terminal | `Alt + F12` |
+| Run a shell command (e.g. `git branch`); the output opens in a window, `q` / `Esc` closes it | `:` → `!` → command → `Enter` |
 | Debug / Problems / Git (lazygit) | `Alt + 5` / `Alt + 6` / `Alt + 9` |
 | Select Python virtualenv | `Space` → `c` → `v` |
 | Markdown / HTML preview in the browser ([setup](./browser-preview.md)) | `Space` → `c` → `p` |
