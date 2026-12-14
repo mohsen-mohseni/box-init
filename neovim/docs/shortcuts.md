@@ -93,6 +93,7 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 | Side-by-side diff of the working tree | `Space` → `g` → `d` |
 | History of the current file / branch | `Space` → `g` → `h` / `Space` → `g` → `Shift + H` |
 | Close Diffview | `Space` → `g` → `q` |
+| Hide / show the tree of changed files (inside Diffview) | `Space` → `b` |
 | Tree of changed files only | `Space` → `g` → `e` |
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
@@ -130,7 +131,8 @@ The list of changed files on the left of a Git diff.
 | Stage / unstage a file | `-` or `s` |
 | Stage all / unstage all | `Shift + S` / `Shift + U` |
 | Discard a file's changes (restore the left side) | `Shift + X` |
-| Hide / show the list / move into it | `Space` → `b` / `Space` → `e` |
+| Hide / show the list | `Space` → `b` |
+| Move the cursor into the list | `Space` → `e` |
 | Switch between list and tree view | `i` |
 | Refresh / list every key | `Shift + R` / `g` → `?` |
 
