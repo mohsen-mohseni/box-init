@@ -39,6 +39,7 @@ Keys joined with `→` are pressed one after another: tap `Space`, release it, t
 | Quick fix / rename | `Alt + Enter` / `Shift + F6` |
 | Copy to clipboard | `Ctrl + Shift + C` |
 | Git diff: open / close | `Space` → `g` → `d` / `Space` → `g` → `q` |
+| Git diff: hide / show the tree of changed files | `Space` → `b` |
 | Terminal | `Alt + F12` |
 | Debug / toggle breakpoint | `Shift + F9` / `Ctrl + F8` |
 | Markdown / HTML preview in the browser | `Space` → `c` → `p` |
