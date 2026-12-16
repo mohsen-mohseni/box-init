@@ -28,6 +28,7 @@ Keys joined with `→` are pressed one after another: tap `Space`, release it, t
 | Action | Shortcut |
 | :--- | :--- |
 | Find file / search text in project | `Ctrl + Shift + N` / `Ctrl + Shift + F` |
+| Search text only in some files (type in the search box) | `listen -- -g *.conf` |
 | Go to definition (on a definition: show usages) | `Ctrl + B` / `Ctrl + Click` |
 | Navigate back / forward | `Shift + Alt + Left/Right` |
 | Who calls this function | `Ctrl + Alt + H` |
@@ -43,6 +44,8 @@ Keys joined with `→` are pressed one after another: tap `Space`, release it, t
 | Terminal | `Alt + F12` |
 | Debug / toggle breakpoint | `Shift + F9` / `Ctrl + F8` |
 | Markdown / HTML preview in the browser | `Space` → `c` → `p` |
+
+Text search matches exactly what you type, so `search_orders(` works; `Alt + R` in the search window switches to regular expressions. More filters (one folder, Python only, excluding tests) are in [Shortcuts → Search](./docs/shortcuts.md#search).
 
 ## 📚 More docs
 
