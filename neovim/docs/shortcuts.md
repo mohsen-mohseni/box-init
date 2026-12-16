@@ -107,9 +107,13 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 | History of the current file / branch | `Space` → `g` → `h` / `Space` → `g` → `Shift + H` |
 | Close Diffview | `Space` → `g` → `q` |
 | Hide / show the tree of changed files (inside Diffview) | `Space` → `b` |
+| Show 10 more / 10 fewer unchanged lines around every change | `+` / `-` |
+| Open / close one folded block of unchanged lines completely | `z` → `o` / `z` → `c` |
 | Tree of changed files only | `Space` → `g` → `e` |
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
+
+When the class or function a change belongs to is above the screen, its `class` / `def` lines stay pinned at the top of the window (this works in every file, not only in diffs; `Space` → `u` → `t` turns it on or off).
 
 Only one Diffview is open at a time: opening another one closes the previous one, and `Space` → `g` → `q` always takes you back to your code. Diffview always shows old and new side by side. To see a single change without it, put the cursor on a changed line (marked in the left margin) and press `Space` → `g` → `h` → `p`.
 

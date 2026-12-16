@@ -6,7 +6,7 @@ A portable **Neovim** setup built on **LazyVim** with the **Monokai Pro** theme,
 * **PyCharm keymap:** PyCharm's "Default for GNOME" shortcuts.
 * **Python & Django:** Pyright for navigation, Ruff for linting and formatting, a ready-made Django debug profile.
 * **Fast search:** ripgrep and fd, including Git-ignored folders but never caches or virtualenvs.
-* **Git review:** side-by-side diffs and file history with Diffview.
+* **Git review:** side-by-side diffs and file history with Diffview; the class / function of the code you see stays pinned at the top.
 * **Autosave:** like PyCharm; `Ctrl + S` formats and saves.
 * **Browser preview:** live preview of Markdown and HTML files, also over SSH.
 * **Rootless install:** everything goes into your home directory.
@@ -41,6 +41,7 @@ Keys joined with `→` are pressed one after another: tap `Space`, release it, t
 | Copy to clipboard | `Ctrl + Shift + C` |
 | Git diff: open / close | `Space` → `g` → `d` / `Space` → `g` → `q` |
 | Git diff: hide / show the tree of changed files | `Space` → `b` |
+| Git diff: show 10 more / fewer lines around changes | `+` / `-` |
 | Terminal | `Alt + F12` |
 | Debug / toggle breakpoint | `Shift + F9` / `Ctrl + F8` |
 | Markdown / HTML preview in the browser | `Space` → `c` → `p` |

@@ -28,6 +28,8 @@ require("lazy").setup({
     -- Neo-tree as the file explorer (replaces LazyVim's default Snacks Explorer,
     -- otherwise both trees open on `nvim .`)
     { import = "lazyvim.plugins.extras.editor.neo-tree" },
+    -- Sticky header: the class / function the top line belongs to (also in diffs)
+    { import = "lazyvim.plugins.extras.ui.treesitter-context" },
 
     -- Custom user modules (Theme, Git Diffview, Python/Django tweaks, Navigation)
     { import = "plugins" },
