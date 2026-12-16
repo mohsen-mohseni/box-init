@@ -41,7 +41,6 @@ Keys joined with `→` are pressed one after another: tap `Space`, release it, t
 | Copy to clipboard | `Ctrl + Shift + C` |
 | Git diff: open / close | `Space` → `g` → `d` / `Space` → `g` → `q` |
 | Git diff: hide / show the tree of changed files | `Space` → `b` |
-| Git diff: show 10 more / fewer lines around changes | `+` / `-` |
 | Terminal | `Alt + F12` |
 | Debug / toggle breakpoint | `Shift + F9` / `Ctrl + F8` |
 | Markdown / HTML preview in the browser | `Space` → `c` → `p` |

@@ -107,7 +107,6 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 | History of the current file / branch | `Space` → `g` → `h` / `Space` → `g` → `Shift + H` |
 | Close Diffview | `Space` → `g` → `q` |
 | Hide / show the tree of changed files (inside Diffview) | `Space` → `b` |
-| Show 10 more / 10 fewer unchanged lines around every change | `+` / `-` |
 | Open / close one folded block of unchanged lines completely | `z` → `o` / `z` → `c` |
 | Tree of changed files only | `Space` → `g` → `e` |
 

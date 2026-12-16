@@ -329,28 +329,6 @@ map("n", "<leader>gh", diffview("DiffviewFileHistory %"), { desc = "Git Diffview
 map("n", "<leader>gH", diffview("DiffviewFileHistory"), { desc = "Git Diffview: Branch Commit History" })
 map("n", "<leader>gq", diffview_close_all, { desc = "Git Diffview: Close all" })
 
--- In a diff: + / - show 10 more / fewer unchanged lines around every change
--- (the folded "--- N lines ---" parts). Outside a diff they keep their usual
--- job. zo / zc still open / close one folded block completely.
-local function diff_context(delta)
-  return function()
-    if not vim.wo.diff then
-      return vim.cmd("normal! " .. vim.v.count1 .. (delta > 0 and "+" or "-"))
-    end
-    local current = tonumber(vim.o.diffopt:match("context:(%d+)")) or 6
-    local new = math.max(0, current + delta)
-    local items = vim.tbl_filter(function(item)
-      return not item:match("^context:")
-    end, vim.split(vim.o.diffopt, ",", { trimempty = true }))
-    table.insert(items, "context:" .. new)
-    vim.o.diffopt = table.concat(items, ",")
-    vim.cmd("diffupdate")
-    vim.notify(new .. " lines around each change", vim.log.levels.INFO, { title = "Diff" })
-  end
-end
-map("n", "+", diff_context(10), { desc = "Diff: show 10 more lines around changes" })
-map("n", "-", diff_context(-10), { desc = "Diff: show 10 fewer lines around changes" })
-
 -- ============================================================
 -- Run & Debug
 -- ============================================================
