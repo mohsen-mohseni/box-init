@@ -4,6 +4,8 @@
 -- but always skip caches, virtualenvs and build output.
 -- Inside the search window: Alt+H toggles hidden files, Alt+I toggles
 -- ignored files.
+-- Text search matches plain text, like PyCharm (so "search_orders(" works);
+-- Alt+R switches to regular expressions.
 -- ============================================================
 
 local exclude = {
@@ -39,7 +41,7 @@ return {
       picker = {
         sources = {
           files = with_all_files(),
-          grep = with_all_files(),
+          grep = with_all_files({ regex = false }),
         },
       },
     },
