@@ -113,7 +113,7 @@ A **Django: Runserver** debug profile (`manage.py runserver --noreload`) is prec
 
 The left side of the diff is the old version and is read-only; edit and paste on the right side.
 
-When the class or function a change belongs to is above the screen, its `class` / `def` lines stay pinned at the top of the window (this works in every file, not only in diffs; `Space` → `u` → `t` turns it on or off).
+The status bar at the bottom shows the class › function the cursor is in (for example `OpenOrdersRequestSerializer › add_response_context`), in diffs too: click into the right side (the new version) to see it.
 
 Only one Diffview is open at a time: opening another one closes the previous one, and `Space` → `g` → `q` always takes you back to your code. Diffview always shows old and new side by side. To see a single change without it, put the cursor on a changed line (marked in the left margin) and press `Space` → `g` → `h` → `p`.
 
