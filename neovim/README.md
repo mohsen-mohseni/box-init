@@ -6,7 +6,7 @@ A portable **Neovim** setup built on **LazyVim** with the **Monokai Pro** theme,
 * **PyCharm keymap:** PyCharm's "Default for GNOME" shortcuts.
 * **Python & Django:** Pyright for navigation, Ruff for linting and formatting, a ready-made Django debug profile.
 * **Fast search:** ripgrep and fd, including Git-ignored folders but never caches or virtualenvs.
-* **Git review:** side-by-side diffs and file history with Diffview; the class / function of the code you see stays pinned at the top.
+* **Git review:** side-by-side diffs and file history with Diffview; the status bar shows the class › function the cursor is in.
 * **Autosave:** like PyCharm; `Ctrl + S` formats and saves.
 * **Browser preview:** live preview of Markdown and HTML files, also over SSH.
 * **Rootless install:** everything goes into your home directory.
