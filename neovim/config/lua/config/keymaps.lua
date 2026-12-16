@@ -157,6 +157,20 @@ end, { desc = "Replace in File" })
 map("n", "<F3>", "n", { desc = "Find Next" })
 map("n", "<S-F3>", "N", { desc = "Find Previous" })
 
+-- While typing in the Ctrl+F (/) search box: Down/Up jump to the next /
+-- previous match, like PyCharm's find bar. Elsewhere they keep their usual
+-- job (command history).
+local function in_search()
+  local t = vim.fn.getcmdtype()
+  return t == "/" or t == "?"
+end
+map("c", "<Down>", function()
+  return in_search() and "<C-g>" or "<Down>"
+end, { expr = true, desc = "Next match while searching" })
+map("c", "<Up>", function()
+  return in_search() and "<C-t>" or "<Up>"
+end, { expr = true, desc = "Previous match while searching" })
+
 -- Ctrl+Shift+F / Ctrl+Shift+R: Find / Replace in project
 -- Uses ripgrep when available (detected once at startup in options.lua),
 -- else git grep inside a Git repo, else grep into the quickfix list.

@@ -35,7 +35,8 @@ The same shortcuts as **PyCharm's "Default for GNOME" keymap**, plus `Ctrl + Y` 
 | Find action | `Ctrl + Shift + A` |
 | Recent files / recent locations | `Ctrl + E` / `Ctrl + Shift + E` |
 | Find / replace in file | `Ctrl + F` / `Ctrl + R` |
-| Find next / previous | `F3` / `Shift + F3` |
+| Find next / previous | `F3` / `Shift + F3` (also `n` / `Shift + N`) |
+| Next / previous match while typing in the `Ctrl + F` box | `Down` / `Up`, then `Enter` to stay there, `Esc` to go back |
 | Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `Space` → `/`) |
 
 Search includes hidden and Git-ignored files (for example folders in `.git/info/exclude`) but skips caches, virtualenvs and build output. Text search matches exactly what you type, like PyCharm, so `search_orders(` works. Inside the search window, `Alt + R` switches to regular expressions, `Alt + H` toggles hidden files and `Alt + I` toggles ignored files.
