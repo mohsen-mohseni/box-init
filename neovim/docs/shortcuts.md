@@ -40,6 +40,18 @@ The same shortcuts as **PyCharm's "Default for GNOME" keymap**, plus `Ctrl + Y` 
 
 Search includes hidden and Git-ignored files (for example folders in `.git/info/exclude`) but skips caches, virtualenvs and build output. Text search matches exactly what you type, like PyCharm, so `search_orders(` works. Inside the search window, `Alt + R` switches to regular expressions, `Alt + H` toggles hidden files and `Alt + I` toggles ignored files.
 
+**Search only some files:** after your text, type ` -- ` and a filter (`-g` takes a file pattern; `!` excludes):
+
+| Search in | Type in the search box |
+| :--- | :--- |
+| Only `.conf` files | `listen -- -g *.conf` |
+| Only Python files | `search_orders( -- -t py` |
+| Only one folder | `search_orders( -- -g exchange/oms/**` |
+| Everything except tests | `search_orders( -- -g !*test*` |
+| Several patterns | `listen -- -g *.conf -g *.yml` |
+
+To find files by name, use `Ctrl + Shift + N` and type part of the name, for example `.conf`.
+
 ## Editing
 
 | Action | Shortcut |
