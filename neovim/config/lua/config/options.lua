@@ -82,6 +82,11 @@ end
 -- look. "linematch" (Neovim's default) can pair a deleted line with an
 -- unrelated new line that happens to look alike, e.g. showing
 -- "ask_orders = ..." as if it became "bid_orders += ...".
+-- Inside a changed line, highlight one span from the first to the last
+-- changed character ("inline:simple"). The default, "inline:char", matches
+-- single letters across the whole block and highlights meaningless fragments
+-- when a line is rewritten.
 vim.opt.diffopt = vim.tbl_filter(function(item)
-  return not item:match("^linematch")
+  return not item:match("^linematch") and not item:match("^inline:")
 end, vim.split(vim.o.diffopt, ",", { trimempty = true }))
+vim.opt.diffopt:append("inline:simple")
