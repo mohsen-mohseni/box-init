@@ -41,9 +41,19 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 echo "==> Installing latest official Neovim binary into $NVIM_INSTALL_DIR..."
 NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
 curl -fsSL "$NVIM_URL" -o "$TMP_DIR/nvim.tar.gz"
+# Unpack next to the old install and check it runs before swapping, so an
+# interrupted or failed download never leaves a broken Neovim behind.
+NVIM_NEW_DIR="$NVIM_INSTALL_DIR.new"
+rm -rf "$NVIM_NEW_DIR"
+mkdir -p "$NVIM_NEW_DIR"
+tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_NEW_DIR" --strip-components=1
+if ! "$NVIM_NEW_DIR/bin/nvim" --version >/dev/null 2>&1; then
+    rm -rf "$NVIM_NEW_DIR"
+    echo "❌ The downloaded Neovim doesn't run; the installed one was kept."
+    exit 1
+fi
 rm -rf "$NVIM_INSTALL_DIR"
-mkdir -p "$NVIM_INSTALL_DIR"
-tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_INSTALL_DIR" --strip-components=1
+mv "$NVIM_NEW_DIR" "$NVIM_INSTALL_DIR"
 ln -sf "$NVIM_INSTALL_DIR/bin/nvim" "$BIN_DIR/nvim"
 
 # Find a release asset URL on GitHub: try the API first, then fall back to the
