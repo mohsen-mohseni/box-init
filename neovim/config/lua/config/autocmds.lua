@@ -139,3 +139,38 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.keymap.set("n", "<leader>cp", html_toggle, { buffer = ev.buf, desc = "HTML Preview (browser)" })
   end,
 })
+
+-- ============================================================
+-- Diff colors
+-- Monokai Pro draws the changed part of a line (DiffText) like normal text
+-- and the unchanged part in orange, so diffs read the wrong way round.
+-- Use backgrounds only, so syntax colors stay readable:
+--   changed line: faint warm  |  changed part: strong amber
+--   added line: green         |  deleted line: red  |  filler: dim stripes
+-- ============================================================
+
+local function diff_colors()
+  local set = vim.api.nvim_set_hl
+  set(0, "DiffAdd", { bg = "#34402b" })
+  set(0, "DiffChange", { bg = "#3a3431" })
+  set(0, "DiffText", { bg = "#6b5326", bold = true })
+  set(0, "DiffTextAdd", { link = "DiffText" })
+  set(0, "DiffDelete", { fg = "#4f4a4c" }) -- filler stripes where lines are missing
+  set(0, "DiffviewDiffAddAsDelete", { bg = "#4a2a33" }) -- deleted lines (old side)
+  set(0, "DiffviewDiffDelete", { fg = "#4f4a4c" })
+end
+
+diff_colors()
+local diff_colors_group = vim.api.nvim_create_augroup("diff_colors", { clear = true })
+-- Diffview sets its own colors when it starts and on theme changes; apply ours after it
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = diff_colors_group,
+  callback = function()
+    vim.schedule(diff_colors)
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = diff_colors_group,
+  pattern = "DiffviewViewOpened",
+  callback = diff_colors,
+})
