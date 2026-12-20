@@ -2,7 +2,7 @@ local opt = vim.opt
 
 -- Clean IDE appearance & readability
 opt.number = true
-opt.relativenumber = true
+opt.relativenumber = false -- real line numbers on every line, like PyCharm
 opt.cursorline = true
 opt.scrolloff = 10
 opt.sidescrolloff = 8
