@@ -77,3 +77,11 @@ if not (has_rg and has_fd) then
     end,
   })
 end
+
+-- Diffs: pair old and new lines by their position, not by how similar they
+-- look. "linematch" (Neovim's default) can pair a deleted line with an
+-- unrelated new line that happens to look alike, e.g. showing
+-- "ask_orders = ..." as if it became "bid_orders += ...".
+vim.opt.diffopt = vim.tbl_filter(function(item)
+  return not item:match("^linematch")
+end, vim.split(vim.o.diffopt, ",", { trimempty = true }))
