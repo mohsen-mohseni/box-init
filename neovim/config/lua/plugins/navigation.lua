@@ -3,6 +3,13 @@ return {
   {
     "nvim-neo-tree/neo-tree.nvim",
     opts = {
+      -- Only file names: no size / type / date columns when the tree is wide
+      default_component_configs = {
+        file_size = { enabled = false },
+        type = { enabled = false },
+        last_modified = { enabled = false },
+        created = { enabled = false },
+      },
       -- No splits: `s` / `S` open the file in the current window like Enter
       window = {
         mappings = {
