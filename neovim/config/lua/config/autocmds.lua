@@ -174,3 +174,83 @@ vim.api.nvim_create_autocmd("User", {
   pattern = "DiffviewViewOpened",
   callback = diff_colors,
 })
+
+-- ============================================================
+-- Diffview: show changes made outside Neovim (another terminal, an AI tool)
+-- Diffview only refreshes when you save inside Neovim or the git index changes.
+-- While a Diffview is open, check `git status` every 1.5 s; when a file was
+-- added, removed or edited, reload the buffers and refresh the view.
+-- ============================================================
+
+local diff_watch = { timer = nil, busy = false, sig = {} }
+
+local function diff_watch_tick()
+  if diff_watch.busy then
+    return
+  end
+  local ok, lib = pcall(require, "diffview.lib")
+  local view = ok and lib.get_current_view() or nil
+  -- only the working-tree view (Space g d), not file history
+  if not (view and view.update_files and view.adapter and view.left and view.right) then
+    return
+  end
+  local top = view.adapter.ctx.toplevel
+  diff_watch.busy = true
+  vim.system(
+    { "git", "status", "--porcelain=v1", "--untracked-files=all", "-z" },
+    { cwd = top, text = true },
+    vim.schedule_wrap(function(res)
+      diff_watch.busy = false
+      if res.code ~= 0 or lib.get_current_view() ~= view then
+        return
+      end
+      -- status lines + size/mtime of each changed file (catches more edits to an
+      -- already-modified file, which do not change the status line)
+      local parts = { res.stdout or "" }
+      for entry in (res.stdout or ""):gmatch("[^%z]+") do
+        local path = entry:sub(4)
+        local st = vim.uv.fs_stat(top .. "/" .. path)
+        if st then
+          parts[#parts + 1] = ("%s:%d:%d.%d"):format(path, st.size, st.mtime.sec, st.mtime.nsec)
+        end
+      end
+      local sig = table.concat(parts, "\n")
+      local old = diff_watch.sig[view]
+      diff_watch.sig[view] = sig
+      if old and old ~= sig then
+        vim.cmd("silent! checktime")
+        view:update_files()
+      end
+    end)
+  )
+end
+
+local diff_watch_group = vim.api.nvim_create_augroup("diffview_watch", { clear = true })
+vim.api.nvim_create_autocmd("User", {
+  group = diff_watch_group,
+  pattern = "DiffviewViewOpened",
+  callback = function()
+    if not diff_watch.timer then
+      diff_watch.timer = vim.uv.new_timer()
+      diff_watch.timer:start(1500, 1500, vim.schedule_wrap(diff_watch_tick))
+    end
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = diff_watch_group,
+  pattern = "DiffviewViewClosed",
+  callback = function()
+    vim.schedule(function()
+      local ok, lib = pcall(require, "diffview.lib")
+      if ok and #lib.views > 0 then
+        return
+      end
+      if diff_watch.timer then
+        diff_watch.timer:stop()
+        diff_watch.timer:close()
+        diff_watch.timer = nil
+      end
+      diff_watch.sig = {}
+    end)
+  end,
+})
