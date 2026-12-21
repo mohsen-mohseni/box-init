@@ -317,9 +317,48 @@ local function diffview_close_all()
   end
 end
 
+-- Files you look at in a Diffview open as normal buffers. When the Diffview
+-- closes, close the ones it opened again (files you already had open, or
+-- with unsaved changes, stay).
+local buffers_before_diffview = nil
+
+local function listed_buffers()
+  local set = {}
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.bo[buf].buflisted then
+      set[buf] = true
+    end
+  end
+  return set
+end
+
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("diffview_cleanup", { clear = true }),
+  pattern = "DiffviewViewClosed",
+  callback = function()
+    local before = buffers_before_diffview
+    if not before then
+      return
+    end
+    vim.schedule(function()
+      local ok, lib = pcall(require, "diffview.lib")
+      if ok and #lib.views > 0 then
+        return -- another Diffview is still open
+      end
+      buffers_before_diffview = nil
+      for buf in pairs(listed_buffers()) do
+        if not before[buf] and not vim.bo[buf].modified and vim.fn.bufwinid(buf) == -1 then
+          pcall(vim.api.nvim_buf_delete, buf, {})
+        end
+      end
+    end)
+  end,
+})
+
 local function diffview(cmd)
   return function()
     diffview_close_all()
+    buffers_before_diffview = listed_buffers()
     vim.cmd(cmd)
   end
 end
