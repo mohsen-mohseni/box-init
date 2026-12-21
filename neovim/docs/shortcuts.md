@@ -114,7 +114,7 @@ The left side of the diff is the old version and is read-only; edit and paste on
 
 The status bar at the bottom shows the class › function the cursor is in (for example `OpenOrdersRequestSerializer › add_response_context`), in diffs too: click into the right side (the new version) to see it.
 
-Only one Diffview is open at a time: opening another one closes the previous one, and `Space` → `g` → `q` always takes you back to your code. Diffview always shows old and new side by side. To see a single change without it, put the cursor on a changed line (marked in the left margin) and press `Space` → `g` → `h` → `p`.
+Files you look at in a diff are closed again when you close the diff; files you already had open, or with unsaved changes, stay open. Only one Diffview is open at a time: opening another one closes the previous one, and `Space` → `g` → `q` always takes you back to your code. Diffview always shows old and new side by side. To see a single change without it, put the cursor on a changed line (marked in the left margin) and press `Space` → `g` → `h` → `p`.
 
 ## File tree
 
