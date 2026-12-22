@@ -118,7 +118,9 @@ Files you look at in a diff are closed again when you close the diff; files you 
 
 ## File tree
 
-The file tree opens on the left. `Ctrl + H` moves into it, `Ctrl + L` back to the code.
+The file tree opens on the left. `Ctrl + H` moves into it, `Ctrl + L` back to the code. Changed files are yellow, new (untracked) files green.
+
+Typing a name straight away does not search (single letters are commands, like `a` = new file, `d` = delete); press `/` first.
 
 | Action | Shortcut |
 | :--- | :--- |
@@ -130,7 +132,7 @@ The file tree opens on the left. `Ctrl + H` moves into it, `Ctrl + L` back to th
 | Rename / delete | `r` / `d` |
 | Copy / cut / paste | `y` / `x` / `p` |
 | Copy the file's path to the clipboard | `Shift + Y` |
-| Filter files by name | `/` |
+| Search by name: press `/`, type part of the name (e.g. `helm`), `Enter` opens the match; `Esc` cancels | `/` |
 | Show / hide hidden files | `Shift + H` |
 | Refresh | `Shift + R` |
 | Switch view: files / open buffers / Git changes | `<` / `>` |

@@ -10,6 +10,16 @@ return {
         last_modified = { enabled = false },
         created = { enabled = false },
       },
+      -- New (untracked) files in green, like PyCharm. The theme makes them grey and
+      -- resets the color when the tree loads, so set it each time the tree opens.
+      event_handlers = {
+        {
+          event = "neo_tree_buffer_enter",
+          handler = function()
+            vim.api.nvim_set_hl(0, "NeoTreeGitUntracked", { fg = "#a9dc76" })
+          end,
+        },
+      },
       -- No splits: `s` / `S` open the file in the current window like Enter
       window = {
         mappings = {
