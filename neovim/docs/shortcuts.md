@@ -132,7 +132,7 @@ Typing a name straight away does not search (single letters are commands, like `
 | Rename / delete | `r` / `d` |
 | Copy / cut / paste | `y` / `x` / `p` |
 | Copy the file's path to the clipboard | `Shift + Y` |
-| Search by name: press `/`, type part of the name (e.g. `helm`), `Enter` opens the match; `Esc` cancels | `/` |
+| Search by name: press `/`, type part of the name (e.g. `helm`). While you type the tree shows only matches (nothing is deleted). `Enter` goes to the best match: a file opens, a folder is shown in the full tree with the cursor on it. `Down` / `Up` pick another match; `Esc` cancels | `/` |
 | Show / hide hidden files | `Shift + H` |
 | Refresh | `Shift + R` |
 | Switch view: files / open buffers / Git changes | `<` / `>` |
