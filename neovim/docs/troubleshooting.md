@@ -8,6 +8,7 @@
 * **Mason fails to install `debugpy`:** install `python3-venv` (`sudo apt install -y python3-venv`), or use a local `uv` / `virtualenv`.
 * **The browser preview says "This site can't be reached":** the SSH tunnel isn't running. See [Browser preview](./browser-preview.md).
 * **The tunnel prints `channel 3: open failed: connect failed: Connection refused`:** the tunnel works, but no preview is running on the server at that moment, usually because an old preview tab keeps reconnecting after you stopped the preview. It's harmless: start the preview with `Space` → `c` → `p` and reload, or close the tab. `LogLevel ERROR` in the tunnel's SSH entry hides the message (see [Browser preview](./browser-preview.md)).
+* **Red `noice.nvim` popups say `treesitter/query.lua: Query error ... Invalid node type` (or `Invalid field name`):** a plugin update brought new syntax queries but the parsers (the language grammars) are still the old ones. Run `:TSUpdate` in Neovim and restart it, or run `./neovim/setup.sh` again (it now rebuilds the parsers).
 * **A warning says ripgrep or fd wasn't found:** run `./setup.sh` again to install them. Until then, search uses slower tools (`git grep`, `grep`, `find`).
 
 ## Updating
