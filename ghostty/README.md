@@ -64,7 +64,7 @@ Resize a split by dragging its border with the mouse. Moving between splits uses
 | Font bigger / smaller / reset | `Ctrl + =` / `Ctrl + -` / `Ctrl + 0` |
 | Reload the config | `Ctrl + Shift + ,` |
 | Open the config file | `Ctrl + ,` |
-| Quit Ghostty | `Ctrl + Shift + Q` |
+| Quit Ghostty (close the window) | `Alt + F4` (`Ctrl + Shift + Q` is turned off: it closed every window at once) |
 
 To see the exact shortcuts of your installed version, run `ghostty +list-keybinds`.
 
