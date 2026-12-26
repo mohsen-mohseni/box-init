@@ -78,3 +78,7 @@ keybind = ctrl+enter=unbind
 
 # Ctrl+Shift+W closes only the focused split (the last one closes the tab)
 keybind = ctrl+shift+w=close_surface
+
+# No Ctrl+Shift+Q: it quits Ghostty (every window) and sits next to Ctrl+Shift+W.
+# Close a window with Alt+F4 instead.
+keybind = ctrl+shift+q=unbind
