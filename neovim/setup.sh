@@ -130,6 +130,25 @@ cp -r "$SCRIPT_DIR/config/"* "$CONFIG_DIR/"
 echo "==> Bootstrapping plugins via Lazy.nvim..."
 "$BIN_DIR/nvim" --headless "+Lazy! sync" +qa || true
 
+# Lazy updates nvim-treesitter (and its queries) but quits before the parsers are
+# rebuilt, so old parsers stay behind and Neovim shows "Query error ... Invalid
+# node type / field name" popups. Rebuild them here and wait until done.
+# Parsers without a revision file are reinstalled first (update() fails on them).
+echo "==> Updating Treesitter parsers..."
+"$BIN_DIR/nvim" --headless "+lua (function()
+  require('lazy').load({ plugins = { 'nvim-treesitter' } })
+  local ts, site = require('nvim-treesitter'), vim.fn.stdpath('data') .. '/site'
+  local missing = {}
+  for _, so in ipairs(vim.fn.glob(site .. '/parser/*.so', true, true)) do
+    local lang = vim.fn.fnamemodify(so, ':t:r')
+    if vim.fn.filereadable(site .. '/parser-info/' .. lang .. '.revision') == 0 then
+      missing[#missing + 1] = lang
+    end
+  end
+  if #missing > 0 then ts.install(missing, { force = true }):wait(600000) end
+  ts.update():wait(600000)
+end)()" +qa || true
+
 echo "==> Installing core LSP, linter, and debugger tools via Mason..."
 "$BIN_DIR/nvim" --headless "+Lazy load mason.nvim" "+MasonInstall pyright ruff debugpy hadolint" +qa || true
 
