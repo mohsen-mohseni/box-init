@@ -64,14 +64,26 @@ vim.api.nvim_create_autocmd({ "FocusLost", "VimSuspend" }, {
 
 -- ============================================================
 -- HTML preview in a browser
--- Space -> c -> p in an HTML file serves the file's folder on
--- 127.0.0.1:8091 (so its CSS/JS/images load) and shows the URL.
--- Over SSH, forward port 8091 like 8090 for the Markdown preview.
+-- Space -> c -> p in an HTML file serves the file's folder on 127.0.0.1
+-- (so its CSS/JS/images load) and shows the URL.
+-- Over SSH it uses port 8091: forward it like 8090 for the Markdown preview.
+-- Run locally (no SSH), it uses any free port (the laptop's 8091 is usually
+-- taken by that same SSH tunnel) and opens the browser itself.
 -- The page doesn't reload by itself: refresh the browser (F5) after saving.
 -- ============================================================
 
-local HTML_PORT = 8091
 local html = { job = nil, dir = nil }
+
+local function html_port()
+  if vim.env.SSH_CONNECTION or vim.env.SSH_TTY then
+    return 8091
+  end
+  local tcp = vim.uv.new_tcp() -- a free local port, chosen by the system
+  tcp:bind("127.0.0.1", 0)
+  local port = tcp:getsockname().port
+  tcp:close()
+  return port
+end
 
 local function html_open(url)
   if not (vim.env.SSH_CONNECTION or vim.env.SSH_TTY) and vim.ui.open then
@@ -95,7 +107,8 @@ local function html_toggle()
     return vim.notify("Save the file first", vim.log.levels.WARN, { title = "HTML Preview" })
   end
   local dir = vim.fn.fnamemodify(file, ":h")
-  local url = ("http://localhost:%d/%s"):format(HTML_PORT, vim.uri_encode(vim.fn.fnamemodify(file, ":t")))
+  local port = html_port()
+  local url = ("http://localhost:%d/%s"):format(port, vim.uri_encode(vim.fn.fnamemodify(file, ":t")))
 
   -- Same folder already served: Space c p stops the preview
   if html.job and html.dir == dir then
@@ -107,14 +120,14 @@ local function html_toggle()
   vim.cmd("silent! update")
   local job
   job = vim.fn.jobstart(
-    { "python3", "-m", "http.server", tostring(HTML_PORT), "--bind", "127.0.0.1", "--directory", dir },
+    { "python3", "-m", "http.server", tostring(port), "--bind", "127.0.0.1", "--directory", dir },
     {
       on_exit = function(_, code)
         if html.job == job then
           html.job, html.dir = nil, nil
           if code ~= 0 and code ~= 143 then
             vim.schedule(function()
-              vim.notify("Server stopped (is port " .. HTML_PORT .. " in use?)", vim.log.levels.ERROR, { title = "HTML Preview" })
+              vim.notify("Server stopped (is port " .. port .. " in use?)", vim.log.levels.ERROR, { title = "HTML Preview" })
             end)
           end
         end

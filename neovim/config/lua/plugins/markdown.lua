@@ -4,13 +4,25 @@
 -- Space -> c -> p starts / stops a live preview: a rendered page that
 -- updates as you type and follows your scrolling.
 --
--- The preview server listens on 127.0.0.1:8090 on the machine running
--- Neovim. Over SSH, forward that port to your laptop once (see
--- neovim/docs/browser-preview.md), then open the URL Neovim shows (it is also copied to
--- your clipboard).
+-- Over SSH, the preview server listens on 127.0.0.1:8090 on the server.
+-- Forward that port to your laptop once (see neovim/docs/browser-preview.md),
+-- then open the URL Neovim shows (it is also copied to your clipboard).
+-- Run locally (no SSH), it uses any free port and opens the browser itself:
+-- on the laptop, 8090 is usually taken by that same SSH tunnel.
 -- ============================================================
 
-local PORT = "8090"
+local OVER_SSH = (vim.env.SSH_CONNECTION or vim.env.SSH_TTY) ~= nil
+
+-- A free local port, chosen by the system
+local function free_port()
+  local tcp = vim.uv.new_tcp()
+  tcp:bind("127.0.0.1", 0)
+  local port = tcp:getsockname().port
+  tcp:close()
+  return tostring(port)
+end
+
+local PORT = OVER_SSH and "8090" or free_port()
 
 -- Width of the preview page. The plugin's default is a fixed 900px column.
 -- Use a percentage of the browser window ("95%") or a fixed size ("1400px").
@@ -19,7 +31,7 @@ local PAGE_WIDTH = "95%"
 -- Called by markdown-preview.nvim with the page URL instead of opening a
 -- browser on the server
 function _G.box_init_markdown_preview_open(url)
-  if not (vim.env.SSH_CONNECTION or vim.env.SSH_TTY) and vim.ui.open then
+  if not OVER_SSH and vim.ui.open then
     vim.ui.open(url)
     return
   end

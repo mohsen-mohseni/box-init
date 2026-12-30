@@ -7,12 +7,12 @@
 * Run `:MarkdownPreviewStop` (Markdown only).
 * Quit Neovim; that stops every preview.
 
-| File | Port | What you get |
+| File | Port (over SSH) | What you get |
 | :--- | :--- | :--- |
 | `.md` | `8090` | Rendered page that updates live as you type and follows your scrolling |
 | `.html` | `8091` | The page with its CSS, JS and images; refresh the browser after saving |
 
-Neovim shows the page's URL and copies it to your clipboard. On your own machine the page opens in your browser directly. Over SSH you need a tunnel, described below.
+Over SSH, Neovim shows the page's URL and copies it to your clipboard; you need a tunnel, described below. On your own machine (Neovim running on the laptop) the page opens in your browser directly, on any free port: `8090` and `8091` are left for the tunnel, so a local preview works even while the tunnel is running.
 
 The Markdown page uses 95% of the browser window's width. To change it, edit `PAGE_WIDTH` at the top of [`config/lua/plugins/markdown.lua`](../config/lua/plugins/markdown.lua) (for example `"80%"` or `"1400px"`), run `./setup.sh` and restart Neovim.
 
