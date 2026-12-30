@@ -62,6 +62,7 @@ To find files by name, use `Ctrl + Shift + N` and type part of the name, for exa
 | Redo | `Ctrl + Y` / `Ctrl + Shift + Z` / `Shift + Alt + Backspace` |
 | Format current file & save all | `Ctrl + S` |
 | Comment line / selection | `Ctrl + /` |
+| Delete the word before / after the cursor (while typing, in the `:` line and search boxes). Each press stops at `/`, `.` and spaces: `settings.py` → `settings.` → `settings` | `Ctrl + Backspace` (or `Ctrl + W`) / `Ctrl + Delete` |
 | Duplicate line / selection | `Ctrl + D` |
 | Join lines / start new line | `Ctrl + Shift + J` / `Shift + Enter` |
 | Show context actions (quick fix) | `Alt + Enter` |

@@ -225,6 +225,33 @@ end, { desc = "Format & Save All" })
 map("x", "<C-S-c>", '"+y', { desc = "Copy to Clipboard" })
 map("n", "<C-S-c>", '"+yy', { desc = "Copy Line to Clipboard" })
 
+-- Delete word by word, like PyCharm: each press stops at `/`, `.`, `_`-words,
+-- spaces, so "path/to/settings.py" goes "py", ".", "settings", "/", ...
+--   Ctrl+Backspace (and Ctrl+W): the word before the cursor
+--   Ctrl+Delete: the word after the cursor
+-- Works while typing, in the `:` line and in search boxes (pickers).
+local function word_after(text)
+  -- the next word-sized piece: spaces + a word, spaces + punctuation, or spaces
+  return text:match("^%s*[%w_]+") or text:match("^%s*[^%w_%s]+") or text:match("^%s+") or ""
+end
+map("i", "<C-BS>", "<C-w>", { desc = "Delete Word Before" })
+map("i", "<C-h>", "<C-w>", { desc = "Delete Word Before" }) -- what some terminals send for Ctrl+Backspace
+map("c", "<C-BS>", "<C-w>", { desc = "Delete Word Before" })
+map("c", "<C-h>", "<C-w>", { desc = "Delete Word Before" })
+map("i", "<C-Del>", function()
+  local line, col = vim.api.nvim_get_current_line(), vim.api.nvim_win_get_cursor(0)[2]
+  local piece = word_after(line:sub(col + 1))
+  if piece == "" then
+    return "<Del>" -- end of line: join the next line, like Delete
+  end
+  return "<C-g>u" .. ("<Del>"):rep(vim.fn.strchars(piece))
+end, { expr = true, desc = "Delete Word After" })
+map("c", "<C-Del>", function()
+  local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
+  local piece = word_after(line:sub(pos))
+  vim.fn.setcmdline(line:sub(1, pos - 1) .. line:sub(pos + #piece), pos)
+end, { desc = "Delete Word After" })
+
 -- Ctrl+/ : Comment line / selection (terminals send Ctrl+/ as Ctrl+_)
 for _, key in ipairs({ "<C-/>", "<C-_>" }) do
   map({ "n", "i" }, key, function()
