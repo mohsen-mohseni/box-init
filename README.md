@@ -39,6 +39,7 @@ sudo apt install -y pipes-sh cava
 | [`neovim/`](./neovim) | LazyVim-based IDE for Python/Django with Monokai Pro, Git diff review and debugger | Official Neovim, `ripgrep`, `fd` and `tree-sitter` binaries from **GitHub Releases** into `~/.local/bin` | ❌ No |
 | [`ghostty/`](./ghostty) | Fast Ghostty terminal with the Monokai Pro theme and 100k scrollback | Downloaded from official **GitHub Releases** into `~/.local/bin` | ❌ No |
 | [`desktop-gnome/`](./desktop-gnome) | Dual-monitor Alt+Tab management (AATWS) | Installed directly from the official **GNOME Extensions API** | ❌ No |
+| [`clipboard/`](./clipboard) | Clipboard history for every app on the laptop (Chrome, Ghostty, Neovim over SSH); `Super + Shift + V` | **Clipboard Indicator** extension from the official **GNOME Extensions API** | ❌ No |
 
 ---
 

@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Clipboard history for the GNOME desktop: the Clipboard Indicator extension,
+# installed for the current user only (no sudo) from the official GNOME
+# Extensions API, then configured with gsettings.
+
+echo "==> Setting up clipboard history (Clipboard Indicator)..."
+
+if ! command -v gnome-shell >/dev/null 2>&1 || ! command -v gnome-extensions >/dev/null 2>&1; then
+    echo "ℹ️  GNOME Shell not detected (server or another desktop). Skipping clipboard setup."
+    exit 0
+fi
+if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
+    echo "ℹ️  No desktop session here (for example over SSH). Run this on the laptop itself. Skipping."
+    exit 0
+fi
+
+EXT_ID="779" # Clipboard Indicator, https://extensions.gnome.org/extension/779/
+SHELL_VER=$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)
+TMP_ZIP="$(mktemp --suffix=.zip)"
+trap 'rm -f "$TMP_ZIP"' EXIT
+
+echo "==> Querying official GNOME Extensions API for GNOME $SHELL_VER..."
+INFO_JSON=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${EXT_ID}&shell_version=${SHELL_VER}")
+DOWNLOAD_PATH=$(echo "$INFO_JSON" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4)
+UUID=$(echo "$INFO_JSON" | grep -oE '"uuid":\s*"[^"]+"' | cut -d'"' -f4)
+
+if [[ -z "$DOWNLOAD_PATH" || -z "$UUID" ]]; then
+    echo "❌ Could not find a Clipboard Indicator release for GNOME $SHELL_VER."
+    exit 1
+fi
+
+echo "==> Downloading and installing $UUID (Rootless)..."
+curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
+gnome-extensions install --force "$TMP_ZIP"
+
+# Enable it. On Wayland, GNOME only sees a newly installed extension after the
+# next login, so `gnome-extensions enable` fails; then add it to the list of
+# enabled extensions directly, and it starts at the next login.
+if ! gnome-extensions enable "$UUID" 2>/dev/null; then
+    CURRENT=$(gsettings get org.gnome.shell enabled-extensions)
+    UPDATED=$(python3 -I -c '
+import ast, sys
+cur = sys.argv[1].replace("@as ", "")
+items = ast.literal_eval(cur) if cur.strip() else []
+if sys.argv[2] not in items:
+    items.append(sys.argv[2])
+print(str(items))
+' "$CURRENT" "$UUID")
+    gsettings set org.gnome.shell enabled-extensions "$UPDATED"
+fi
+
+# Settings
+EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
+SCHEMA="org.gnome.shell.extensions.clipboard-indicator"
+set_opt() { gsettings --schemadir "$EXT_DIR/schemas" set "$SCHEMA" "$1" "$2"; }
+
+set_opt history-size 100          # remember the last 100 copies
+set_opt move-item-first true      # a picked item moves to the top of the list
+# Super+Shift+V opens the history (plain Super+V is GNOME's notification list)
+set_opt toggle-menu "['<Super><Shift>v']"
+# The extension's other default shortcuts (Ctrl+F8 ... Ctrl+F12) would take
+# keys from every app, including Neovim's Ctrl+F8 (breakpoint) and Ctrl+F12
+# (file structure), and Ctrl+F10 would wipe the history. Turn them off; private
+# mode and "clear history" stay available in the menu.
+set_opt private-mode-binding "@as []"
+set_opt clear-history "@as []"
+set_opt prev-entry "@as []"
+set_opt next-entry "@as []"
+
+echo "✅ Clipboard Indicator installed in $EXT_DIR"
+echo "   Open the history with Super + Shift + V, or click the clipboard icon in the top bar."
+echo "ℹ️  On Wayland, log out and log back in once to activate it."

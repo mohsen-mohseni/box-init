@@ -7,7 +7,7 @@ echo "=========================================="
 echo "   🚀 Setting up box-init environment"
 echo "=========================================="
 
-MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome")
+MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome" "clipboard")
 
 for mod in "${MODULES[@]}"; do
     echo ""
