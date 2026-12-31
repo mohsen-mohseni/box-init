@@ -33,6 +33,8 @@ Shows CPU use, memory use, the hottest temperature sensor and download speed in 
 * More options: `gnome-extensions prefs Vitals@CoreCoding.com`
 
 ### 🔍 Search Light
+> ⚠️ **Not available on GNOME 50 yet.** The newest Search Light release supports GNOME 48 and 49 only, so on GNOME 50 setup skips it (an already installed copy is shown as *OUT OF DATE* and not loaded). It's picked up automatically by `./install.sh --update` once a GNOME 50 release is out. Until then, GNOME's own search does the same: press `Super` and start typing.
+
 Press **`Super + F`** for a floating search box in the middle of the screen: type to find apps, files and settings, `Enter` to open, `Esc` to close. Faster than the full-screen overview, with no animation.
 
 * box-init settings: the `Super + F` shortcut (it has none by default). `Super + Space` would be the obvious choice, but GNOME uses it to switch the keyboard layout (for example English/Persian), and `Ctrl + Space` is completion in Neovim. If `Super + F` is already used on your laptop, `setup.sh` warns you.
@@ -94,6 +96,7 @@ Then **log out and log back in once**: on Wayland, GNOME only picks up new exten
 * **Installed extensions are checked, not re-downloaded blindly.** Each is compared with the version on extensions.gnome.org and downloaded again only when a newer one is out (`✅ Blur my Shell is up to date (version 81)`).
 * **`./install.sh --update`** does this for the extensions installed on that laptop, without any questions. It never adds extensions you skipped.
 * **Adding one later:** run `./desktop-gnome/setup.sh` again any time to add an extension you skipped.
+* **GNOME version:** an extension is installed or updated only when it has a release for your GNOME version. Otherwise setup says so and skips it, instead of installing a copy GNOME won't load.
 * **Settings:** box-init's settings (listed above) are applied again on every run. Other settings you change yourself are kept.
 * **Offline:** installed extensions are kept as they are and the settings are still applied.
 * **`--force`** (`./install.sh --update --force desktop-gnome`) downloads the installed extensions again even when they're up to date.

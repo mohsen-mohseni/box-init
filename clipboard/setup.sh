@@ -31,6 +31,12 @@ DOWNLOAD_PATH=$(echo "$INFO_JSON" | grep -oE '"download_url":\s*"[^"]+"' | cut -
 LATEST=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
 INSTALLED=$(python3 -I -c 'import sys,json; print(json.load(open(sys.argv[1])).get("version",""))' "$EXT_DIR/metadata.json" 2>/dev/null || true)
 
+SUPPORTED=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print("yes" if sys.argv[1] in json.load(sys.stdin).get("shell_version_map",{}) else "no")' "$SHELL_VER" 2>/dev/null || echo "yes")
+if [[ -n "$DOWNLOAD_PATH" && "$SUPPORTED" == "no" ]]; then
+    echo "⚠️  Clipboard Indicator has no release for GNOME $SHELL_VER yet; nothing installed or changed. Run this setup again later."
+    exit 0
+fi
+
 if [[ -z "$DOWNLOAD_PATH" ]]; then
     if [[ -d "$EXT_DIR" ]]; then
         echo "⚠️  Couldn't check for a new Clipboard Indicator version (offline?); keeping the installed one."

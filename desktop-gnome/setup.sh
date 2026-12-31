@@ -96,6 +96,28 @@ install_extension() {
         echo "❌ No $name release for GNOME $SHELL_VER (offline, or no build for this GNOME)."
         return 1
     fi
+    # The website falls back to the newest release even when it doesn't support
+    # this GNOME version; GNOME then refuses to load it ("OUT OF DATE")
+    local supported
+    supported=$(echo "$info" | python3 -I -c '
+import sys, json
+m = json.load(sys.stdin).get("shell_version_map", {})
+ver = sys.argv[1]
+if ver in m:
+    print("yes")
+else:
+    nums = sorted(int(k) for k in m if k.isdigit())
+    print("no:" + (str(nums[-1]) if nums else "?"))
+' "$SHELL_VER" 2>/dev/null || echo "yes")
+    if [[ "$supported" == no:* ]]; then
+        echo "⚠️  $name has no release for GNOME $SHELL_VER yet (the newest supports up to GNOME ${supported#no:})."
+        if [[ -d "$EXT_DIR/$uuid" ]]; then
+            echo "   The installed copy stays (GNOME shows it as OUT OF DATE and doesn't load it); it's updated automatically once a GNOME $SHELL_VER release is out."
+        else
+            echo "   Not installed. Run this setup again later to check for a GNOME $SHELL_VER release."
+        fi
+        return 3
+    fi
     latest=$(echo "$info" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
     installed=$(grep -oE '"version":\s*[0-9]+' "$EXT_DIR/$uuid/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
     if [[ -n "$latest" && "$latest" == "$installed" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
@@ -191,7 +213,7 @@ configure() {
     esac
 }
 
-installed=() skipped=() failed=() new_ones=()
+installed=() skipped=() failed=() new_ones=() unsupported=()
 for entry in "${EXTENSIONS[@]}"; do
     IFS='|' read -r key where id uuid name desc <<<"$entry"
     if [[ -d "$EXT_DIR/$uuid" ]]; then
@@ -217,10 +239,14 @@ for entry in "${EXTENSIONS[@]}"; do
     fi
     echo ""
     [[ "$action" == "update" ]] && echo "🔍 $name: checking for a new version..." || echo "📦 Installing $name..."
-    if install_extension "$id" "$uuid" "$name"; then
+    rc=0
+    install_extension "$id" "$uuid" "$name" || rc=$?
+    if [[ "$rc" == "0" ]]; then
         configure "$key" "$uuid"
         installed+=("$name")
         [[ "$action" == "install" ]] && new_ones+=("$name")
+    elif [[ "$rc" == "3" ]]; then
+        unsupported+=("$name")
     else
         failed+=("$name")
     fi
@@ -229,6 +255,7 @@ done
 echo ""
 [[ ${#installed[@]} -gt 0 ]] && echo "✅ Ready, settings applied: $(IFS=,; echo "${installed[*]}" | sed 's/,/, /g')"
 [[ ${#skipped[@]} -gt 0 ]] && echo "⏭️  Not installed: $(IFS=,; echo "${skipped[*]}" | sed 's/,/, /g') (run ./desktop-gnome/setup.sh to add them)"
+[[ ${#unsupported[@]} -gt 0 ]] && echo "⚠️  No release for GNOME $SHELL_VER yet: $(IFS=,; echo "${unsupported[*]}" | sed 's/,/, /g')"
 if [[ ${#new_ones[@]} -gt 0 ]]; then
     echo "ℹ️  Newly installed: $(IFS=,; echo "${new_ones[*]}" | sed 's/,/, /g'). On Wayland, log out and back in once to activate them."
 fi
