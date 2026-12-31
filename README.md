@@ -52,3 +52,11 @@ git clone https://github.com/mohsen-mohseni/box-init.git ~/box-init && cd ~/box-
 ## 📋 Requirements
 
 Ubuntu 22.04+ with `bash`, `curl`, `git`, `tar` and `xz-utils`. Neovim also needs `python3-venv`; the laptop modules need a GNOME desktop. No module needs `sudo`.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome; read the [contributing guide](./CONTRIBUTING.md) first. Please follow the [Code of Conduct](./CODE_OF_CONDUCT.md), and report security problems privately as described in [SECURITY.md](./SECURITY.md).
+
+## 📄 License
+
+[MIT](./LICENSE) © Mohsen Mohseni

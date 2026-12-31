@@ -1,0 +1,48 @@
+name: 🐞 Bug report
+description: Something doesn't work as described
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please don't report security problems here; see SECURITY.md.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [install.sh, bash, ble-sh, vim, neovim, ghostty, desktop-gnome, clipboard, shot, lazydocker, docs]
+    validations:
+      required: true
+  - type: dropdown
+    id: machine
+    attributes:
+      label: Machine
+      options: [Laptop (GNOME desktop), Server / VM over SSH]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Ubuntu version, and GNOME version for desktop modules (`gnome-shell --version`)
+      placeholder: Ubuntu 24.04, GNOME 46
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you ran and what happened
+      description: The exact command and its full output.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: box-init version
+      description: Output of `git -C ~/box-init log -1 --oneline`

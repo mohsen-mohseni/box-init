@@ -1,0 +1,31 @@
+name: ✨ Feature request
+description: Suggest an improvement or a new module
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your idea
+      description: What should box-init do? For a new tool, link its official source.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where would it be used?
+      options: [Laptop, Server, Both]
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Fits the project's rules
+      options:
+        - label: It can be installed without sudo, from an official source
