@@ -6,7 +6,7 @@
 | :--- | :--- |
 | **Where** | 💻 laptop only (install it on the machine you type on; over SSH, keys are handled by your local terminal) |
 | **Needs sudo** | No |
-| **Installs to** | `~/.config/ghostty/config` (and `~/.local/bin/ghostty` when it installs the app) |
+| **Installs to** | `~/.config/ghostty/config` (the app itself comes from Flatpak or your package manager) |
 
 ---
 
@@ -84,8 +84,8 @@ To see the exact shortcuts of your installed version, run `ghostty +list-keybind
 ./ghostty/setup.sh
 ```
 
-* **Config:** always placed at `~/.config/ghostty/config`; an existing config is backed up first (`config.bak.<date>`).
-* **The app:** if Ghostty is already installed, it's kept as it is. If not, setup looks for an official AppImage; when there's none for your system, it suggests the rootless Flatpak instead:
+* **Config:** always placed at `~/.config/ghostty/config`. If you edited the existing one since box-init placed it, it's backed up first (`config.bak.<date>`).
+* **The app:** if Ghostty is already installed, it's kept as it is. Ghostty publishes no Linux downloads on GitHub, so if it's missing, setup tells you to install it with the rootless Flatpak:
   ```bash
   flatpak install --user flathub com.mitchellh.ghostty
   ```
@@ -95,11 +95,10 @@ Restart Ghostty completely after installing (close every window, or `pkill ghost
 
 ## 🔄 Updating
 
-`./install.sh --update` places `config.ghostty` again every time (the current config is backed up first). Reload the config in a running Ghostty with `Ctrl + Shift + ,`. The Ghostty app itself is updated by however you installed it (Flatpak, package manager).
+`./install.sh --update` places `config.ghostty` again every time (backing up the current config only if you edited it). Reload the config in a running Ghostty with `Ctrl + Shift + ,`. The Ghostty app itself is updated by however you installed it (Flatpak, package manager).
 
 ## 🗑️ Uninstall
 
 ```bash
 rm ~/.config/ghostty/config        # restore a backup from config.bak.<date> if you had one
-rm -f ~/.local/bin/ghostty         # only if box-init installed the app
 ```

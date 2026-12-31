@@ -87,7 +87,7 @@ One command per machine, no questions:
 | :--- | :--- |
 | Neovim | Installed `nvim --version` against the latest GitHub release |
 | Neovim plugins, Treesitter parsers | lazy.nvim and nvim-treesitter fetch only plugins and parsers with new commits |
-| Pyright, Ruff, debugpy, hadolint | Mason skips tools that are already installed |
+| Pyright, Ruff, debugpy, hadolint | Installed version against the Mason registry; only missing or outdated tools are installed |
 | ble.sh | The installed release file name against the latest release |
 | lazydocker | `lazydocker --version` against the latest release |
 | GNOME extensions, Clipboard Indicator | The installed extension version against extensions.gnome.org |
@@ -149,7 +149,7 @@ Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a 
 | Principle | What it means in practice |
 | :--- | :--- |
 | **Rootless** | Binaries go to `~/.local/bin` or `~/.local/<tool>`, configs to `~/.config` or your dotfiles, GNOME extensions to `~/.local/share/gnome-shell/extensions` |
-| **Non-destructive** | An existing config is backed up with a timestamp (`*.bak.YYYYmmdd-HHMMSS`) before it's replaced. Your `~/.bashrc` only gets one `source` line appended |
+| **Non-destructive** | A config you edited yourself is backed up with a timestamp (`*.bak.YYYYmmdd-HHMMSS`) before it's replaced; untouched configs are simply replaced, so backups don't pile up. Your `~/.bashrc` only gets one `source` line appended |
 | **Atomic where it matters** | Neovim is unpacked next to the old version and only swapped in after it runs |
 | **Idempotent** | Re-running a setup is always safe: configs are applied again, and nothing is downloaded when the installed version is already the latest |
 | **Official sources** | GitHub Releases, extensions.gnome.org, and files shipped in this repo (for example the Molokai theme, so `vim` works offline) |
@@ -162,7 +162,7 @@ Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a 
 | ble-sh | `~/.local/share/blesh/`, one line in `~/.blerc` |
 | vim | `~/.vimrc`, `~/.vim/colors/molokai.vim`, `~/.vim/backup/` |
 | neovim | `~/.local/nvim/`, `~/.local/bin/{nvim,rg,fd,tree-sitter}`, `~/.config/nvim/`, plugins and tools in `~/.local/share/nvim/` |
-| ghostty | `~/.config/ghostty/config` (and `~/.local/bin/ghostty` if it installs the app) |
+| ghostty | `~/.config/ghostty/config` |
 | desktop-gnome, clipboard | `~/.local/share/gnome-shell/extensions/<uuid>/`, GNOME settings (`gsettings`) |
 | shot | `~/.local/bin/shot`, `~/.config/shot/host` |
 | lazydocker | `~/.local/bin/lazydocker` |

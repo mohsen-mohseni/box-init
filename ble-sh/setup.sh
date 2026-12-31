@@ -50,4 +50,8 @@ if ! grep -Fq "ble-face auto_complete=" "$BLERC"; then
 fi
 
 echo "✅ ble.sh is ready in $INSTALL_DIR (no sudo used)."
-echo "ℹ️  Make sure you also run the 'bash' module setup so ~/.bashrc loads it."
+if ! grep -q "bashrc.devkit" "$HOME/.bashrc" 2>/dev/null; then
+    echo "ℹ️  Also set up the 'bash' module: it's what loads ble.sh in every new terminal."
+else
+    echo "   Open a new terminal to use it."
+fi

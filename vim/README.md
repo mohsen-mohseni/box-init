@@ -28,7 +28,7 @@
 | :--- | :--- |
 | `vimrc` | The configuration, with a comment on every setting |
 | `colors/molokai.vim` | The color scheme |
-| `setup.sh` | Backs up your existing `~/.vimrc` and installs the files |
+| `setup.sh` | Installs the files (backing up `~/.vimrc` first if you edited it) |
 
 ## ⚙️ Installation
 
@@ -38,11 +38,11 @@
 ./vim/setup.sh
 ```
 
-An existing `~/.vimrc` is backed up first as `~/.vimrc.bak.<date>`.
+If you edited `~/.vimrc` since box-init placed it, it's backed up first as `~/.vimrc.bak.<date>`; otherwise it's simply replaced.
 
 ## 🔄 Updating
 
-`./install.sh --update` copies `vimrc` and the theme again every time (your current `~/.vimrc` is backed up first). Nothing is downloaded.
+`./install.sh --update` copies `vimrc` and the theme again every time (backing up `~/.vimrc` only if you edited it). Nothing is downloaded.
 
 ## 🗑️ Uninstall
 

@@ -122,28 +122,51 @@ if ! command -v tree-sitter >/dev/null 2>&1; then
     fi
 fi
 
-# 5. Backup existing Neovim config if present
+# Plugin, parser and tool installs are chatty; keep their output in a log file
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/box-init"
+LOG="$LOG_DIR/neovim-setup.log"
+mkdir -p "$LOG_DIR"
+: > "$LOG"
+
+# 5. Back up the existing config only if you changed it since box-init deployed
+# it (a fingerprint of the deployed files is kept; lazy-lock.json and
+# lazyvim.json are written by Neovim itself and don't count)
+config_hash() {
+    (cd "$1" && find . -type f ! -name lazy-lock.json ! -name lazyvim.json -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+}
+HASH_FILE="$LOG_DIR/neovim-config.sha"
 if [[ -d "$CONFIG_DIR" ]]; then
-    BACKUP="${CONFIG_DIR}.bak.$(date +%Y%m%d-%H%M%S)"
-    echo "📦 Backing up existing Neovim config to $BACKUP"
-    mv "$CONFIG_DIR" "$BACKUP"
+    if [[ -f "$HASH_FILE" && "$(config_hash "$CONFIG_DIR")" == "$(cat "$HASH_FILE")" ]] ||
+        diff -rq --exclude=lazy-lock.json --exclude=lazyvim.json "$SCRIPT_DIR/config" "$CONFIG_DIR" >/dev/null 2>&1; then
+        echo "==> Your config has no local changes; replacing it without a backup."
+        rm -rf "$CONFIG_DIR"
+    else
+        BACKUP="${CONFIG_DIR}.bak.$(date +%Y%m%d-%H%M%S)"
+        echo "📦 Your config has local changes: backing it up to $BACKUP"
+        mv "$CONFIG_DIR" "$BACKUP"
+    fi
 fi
 
-# 6. Deploy modular LazyVim configuration
+# 6. Deploy the LazyVim configuration (every run)
 echo "==> Deploying LazyVim configuration to $CONFIG_DIR..."
 mkdir -p "$CONFIG_DIR"
 cp -r "$SCRIPT_DIR/config/"* "$CONFIG_DIR/"
+config_hash "$CONFIG_DIR" > "$HASH_FILE"
+echo "✅ Config deployed."
 
-# 7. Headless plugin & Mason tools sync (synchronous so installations aren't aborted)
-# 7. Headless plugin & Mason tools sync
-echo "==> Bootstrapping plugins via Lazy.nvim..."
-"$BIN_DIR/nvim" --headless "+Lazy! sync" +qa || true
+# 7. Plugins: lazy.nvim clones missing plugins and fetches only those with new commits
+echo "==> Syncing plugins (only new commits are downloaded)..."
+if "$BIN_DIR/nvim" --headless "+Lazy! sync" +qa >>"$LOG" 2>&1; then
+    echo "✅ Plugins up to date."
+else
+    echo "⚠️  Plugin sync had problems (offline?); see $LOG"
+fi
 
 # Lazy updates nvim-treesitter (and its queries) but quits before the parsers are
 # rebuilt, so old parsers stay behind and Neovim shows "Query error ... Invalid
 # node type / field name" popups. Rebuild them here and wait until done.
 # Parsers without a revision file are reinstalled first (update() fails on them).
-echo "==> Updating Treesitter parsers..."
+echo "==> Updating Treesitter parsers (only changed ones are rebuilt)..."
 "$BIN_DIR/nvim" --headless "+lua (function()
   require('lazy').load({ plugins = { 'nvim-treesitter' } })
   local ts, site = require('nvim-treesitter'), vim.fn.stdpath('data') .. '/site'
@@ -156,13 +179,48 @@ echo "==> Updating Treesitter parsers..."
   end
   if #missing > 0 then ts.install(missing, { force = true }):wait(600000) end
   ts.update():wait(600000)
-end)()" +qa || true
+end)()" +qa >>"$LOG" 2>&1 && echo "✅ Parsers up to date." || echo "⚠️  Parser update had problems; see $LOG"
 
-echo "==> Installing core LSP, linter, and debugger tools via Mason..."
-"$BIN_DIR/nvim" --headless "+Lazy load mason.nvim" "+MasonInstall pyright ruff debugpy hadolint" +qa || true
+# 8. Mason tools: install the missing ones and update the outdated ones only
+MASON_TOOLS="pyright ruff debugpy hadolint"
+echo "==> Checking Mason tools ($MASON_TOOLS)..."
+NEED=$("$BIN_DIR/nvim" --headless "+lua (function()
+  require('lazy').load({ plugins = { 'mason.nvim' } })
+  local reg, done = require('mason-registry'), false
+  reg.refresh(function() done = true end)
+  vim.wait(60000, function() return done end)
+  local need = {}
+  for name in ('$MASON_TOOLS'):gmatch('%S+') do
+    local ok, p = pcall(reg.get_package, name)
+    if ok then
+      if not p:is_installed() then
+        need[#need + 1] = name .. ':new'
+      else
+        local okv, latest = pcall(p.get_latest_version, p)
+        if okv and latest and p:get_installed_version() ~= latest then
+          need[#need + 1] = name .. ':' .. p:get_installed_version() .. '->' .. latest
+        end
+      end
+    end
+  end
+  io.stdout:write('\nBOXINIT_NEED=' .. table.concat(need, ' ') .. '\n')
+end)()" +qa 2>>"$LOG" | sed -n 's/.*BOXINIT_NEED=//p' | tail -n 1 || true)
+if [[ -z "$NEED" ]]; then
+    echo "✅ Mason tools up to date; no download needed."
+else
+    echo "   Installing / updating: $NEED"
+    NAMES=$(echo "$NEED" | tr ' ' '\n' | cut -d: -f1 | tr '\n' ' ')
+    # shellcheck disable=SC2086
+    if "$BIN_DIR/nvim" --headless "+Lazy load mason.nvim" "+MasonInstall $NAMES" +qa >>"$LOG" 2>&1; then
+        echo "✅ Mason tools installed."
+    else
+        echo "⚠️  Some Mason tools failed to install; see $LOG"
+    fi
+fi
 
 echo ""
 echo "✅ Neovim IDE setup complete!"
 echo "   Binary: $BIN_DIR/nvim ($( "$BIN_DIR/nvim" --version | head -n 1 ))"
 echo "   Config: $CONFIG_DIR"
+echo "   Log:    $LOG"
 echo "   Run 'nvim' to start."

@@ -191,7 +191,7 @@ configure() {
     esac
 }
 
-installed=() skipped=() failed=()
+installed=() skipped=() failed=() new_ones=()
 for entry in "${EXTENSIONS[@]}"; do
     IFS='|' read -r key where id uuid name desc <<<"$entry"
     if [[ -d "$EXT_DIR/$uuid" ]]; then
@@ -216,19 +216,22 @@ for entry in "${EXTENSIONS[@]}"; do
         action="install"
     fi
     echo ""
-    [[ "$action" == "update" ]] && echo "🔍 Checking $name for updates..." || echo "📦 Installing $name..."
+    [[ "$action" == "update" ]] && echo "🔍 $name: checking for a new version..." || echo "📦 Installing $name..."
     if install_extension "$id" "$uuid" "$name"; then
         configure "$key" "$uuid"
         installed+=("$name")
+        [[ "$action" == "install" ]] && new_ones+=("$name")
     else
         failed+=("$name")
     fi
 done
 
 echo ""
-[[ ${#installed[@]} -gt 0 ]] && echo "✅ Installed / updated: $(IFS=,; echo "${installed[*]}" | sed 's/,/, /g')"
+[[ ${#installed[@]} -gt 0 ]] && echo "✅ Ready, settings applied: $(IFS=,; echo "${installed[*]}" | sed 's/,/, /g')"
 [[ ${#skipped[@]} -gt 0 ]] && echo "⏭️  Not installed: $(IFS=,; echo "${skipped[*]}" | sed 's/,/, /g') (run ./desktop-gnome/setup.sh to add them)"
-echo "ℹ️  On Wayland, log out and log back in once to activate newly installed extensions."
+if [[ ${#new_ones[@]} -gt 0 ]]; then
+    echo "ℹ️  Newly installed: $(IFS=,; echo "${new_ones[*]}" | sed 's/,/, /g'). On Wayland, log out and back in once to activate them."
+fi
 if [[ ${#failed[@]} -gt 0 ]]; then
     echo "⚠️  Failed: $(IFS=,; echo "${failed[*]}" | sed 's/,/, /g')"
     exit 1

@@ -22,6 +22,7 @@ TMP_ZIP="$(mktemp --suffix=.zip)"
 trap 'rm -f "$TMP_ZIP"' EXIT
 
 UUID="clipboard-indicator@tudmotu.com"
+NEW_INSTALL=0
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 
 echo "==> Checking the official GNOME Extensions website for GNOME $SHELL_VER..."
@@ -42,6 +43,7 @@ elif [[ -n "$LATEST" && "$LATEST" == "$INSTALLED" && "${BOX_INIT_FORCE:-0}" != "
 else
     echo "==> Downloading Clipboard Indicator ${INSTALLED:+$INSTALLED → }version ${LATEST:-latest}..."
     curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
+    [[ -d "$EXT_DIR" ]] || NEW_INSTALL=1
     gnome-extensions install --force "$TMP_ZIP"
 fi
 
@@ -63,7 +65,17 @@ fi
 
 # Settings (applied on every run)
 SCHEMA="org.gnome.shell.extensions.clipboard-indicator"
-set_opt() { gsettings --schemadir "$EXT_DIR/schemas" set "$SCHEMA" "$1" "$2"; }
+# Newer extension builds ship their settings schema uncompiled; compile a copy
+SCHEMA_DIR="$EXT_DIR/schemas"
+if [[ ! -f "$SCHEMA_DIR/gschemas.compiled" ]]; then
+    SCHEMA_DIR="$(mktemp -d)"
+    trap 'rm -rf "$TMP_ZIP" "$SCHEMA_DIR"' EXIT
+    if ! glib-compile-schemas --targetdir="$SCHEMA_DIR" "$EXT_DIR/schemas" 2>/dev/null; then
+        echo "⚠️  Couldn't apply the settings (glib-compile-schemas missing); the extension uses its defaults."
+        exit 0
+    fi
+fi
+set_opt() { gsettings --schemadir "$SCHEMA_DIR" set "$SCHEMA" "$1" "$2"; }
 
 set_opt history-size 100          # remember the last 100 copies
 set_opt move-item-first true      # a picked item moves to the top of the list
@@ -78,6 +90,8 @@ set_opt clear-history "@as []"
 set_opt prev-entry "@as []"
 set_opt next-entry "@as []"
 
-echo "✅ Clipboard Indicator installed in $EXT_DIR"
+echo "✅ Clipboard Indicator is ready, settings applied ($EXT_DIR)"
 echo "   Open the history with Super + Shift + V, or click the clipboard icon in the top bar."
-echo "ℹ️  On Wayland, log out and log back in once to activate it."
+if [[ "$NEW_INSTALL" == "1" ]]; then
+    echo "ℹ️  On Wayland, log out and log back in once to activate it."
+fi

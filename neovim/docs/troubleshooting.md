@@ -19,7 +19,8 @@
 * **Everything at once:** `./install.sh --update` in box-init. It deploys the config again, downloads Neovim only when a newer release is out, and updates the plugins that have new commits.
 * **Plugins only:** `:Lazy sync` in Neovim.
 * **Pyright, Ruff and other tools:** open `:Mason` and press `U`.
-* **Old config backups:** every setup run keeps one (`~/.config/nvim.bak.<date>`); remove old ones with `rm -rf ~/.config/nvim.bak.*`.
+* **Config backups:** setup backs up `~/.config/nvim` (as `nvim.bak.<date>`) only when you edited it yourself; remove old ones with `rm -rf ~/.config/nvim.bak.*`.
+* **Setup log:** the full plugin, parser and Mason output of the last setup is in `~/.local/state/box-init/neovim-setup.log`.
 
 ## Uninstalling
 

@@ -37,8 +37,8 @@
 What setup does:
 1. Installs the latest official Neovim into `~/.local/nvim` (skipped when you already have the latest release). It's unpacked next to the old version and swapped in only after it runs, so a failed download never breaks Neovim.
 2. Installs `ripgrep`, `fd` and the `tree-sitter` CLI into `~/.local/bin` if they're missing.
-3. Backs up your existing `~/.config/nvim` (as `nvim.bak.<date>`) and deploys this config.
-4. Installs and updates every plugin, rebuilds the Treesitter parsers, and installs Pyright, Ruff, debugpy and hadolint via Mason.
+3. Deploys this config. Your existing `~/.config/nvim` is backed up first (as `nvim.bak.<date>`), but only if you edited it since box-init deployed it.
+4. Syncs the plugins, rebuilds changed Treesitter parsers, and installs Pyright, Ruff, debugpy and hadolint via Mason (only missing or outdated ones). The detailed output goes to `~/.local/state/box-init/neovim-setup.log`.
 
 For every shortcut to work, use **Ghostty** with the [ghostty](../ghostty) module on the machine you type on.
 
@@ -47,13 +47,12 @@ For every shortcut to work, use **Ghostty** with the [ghostty](../ghostty) modul
 `./install.sh --update` runs this setup again. The config is always deployed again; downloads are checked first:
 * **Neovim** is downloaded only when a newer release than yours is out (`✅ Neovim v0.13.0 is the latest release; no download needed.`).
 * **Plugins and Treesitter parsers:** only the ones with new commits are fetched.
-* **Mason tools** that are already installed are skipped.
+* **Mason tools** are installed only when missing or outdated.
 
 Offline, your installed Neovim is kept and the config is still deployed. `--force` downloads Neovim again anyway.
 
 Inside Neovim you can also update by hand: `:Lazy sync` for plugins, `:Mason` then `U` for Pyright, Ruff and the other tools.
 
-> Each run of `setup.sh` keeps a backup of `~/.config/nvim`. Delete old ones from time to time: `rm -rf ~/.config/nvim.bak.*`
 
 ## ⌨️ Most used shortcuts
 
