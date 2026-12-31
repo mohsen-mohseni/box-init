@@ -37,13 +37,16 @@ Usage:
   ./install.sh                     Ask about every module (warns when one doesn't fit this machine)
   ./install.sh --laptop            Ask only about modules for a laptop (laptop-only and both)
   ./install.sh --server            Ask only about modules for a server (server-only and both)
+  ./install.sh --laptop -y         Set up every laptop module and part without asking
+                                   (-y / --yes answers yes to every question; without
+                                   --laptop/--server it uses the detected machine type)
   ./install.sh --update            Pull the latest box-init, then re-run the setup of every
                                    module set up on this machine that needs it (no questions)
   ./install.sh --update neovim ... Pull, then re-run only these modules
   ./install.sh --update --laptop   Pull, then update only the modules for a laptop (or --server)
                                    (--update checks first and only re-runs modules whose
                                    box-init files or upstream versions changed)
-  --force                          With --update or a module prompt: re-run even if up to date
+  --force                          Re-run modules even if they're up to date
   ./install.sh --help              Show this help
 EOF
 }
@@ -359,13 +362,18 @@ update() {
 }
 
 ONLY=""
+# Flags that can go anywhere: --force, -y / --yes
 export FORCE=0
-if [[ " $* " == *" --force "* ]]; then
-    export FORCE=1
-    args=()
-    for a in "$@"; do [[ "$a" != "--force" ]] && args+=("$a"); done
-    set -- "${args[@]+"${args[@]}"}"
-fi
+YES=0
+args=()
+for a in "$@"; do
+    case "$a" in
+        --force) FORCE=1 ;;
+        -y | --yes) YES=1 ;;
+        *) args+=("$a") ;;
+    esac
+done
+set -- "${args[@]+"${args[@]}"}"
 case "${1:-}" in
     -h | --help)
         usage
@@ -419,24 +427,35 @@ else
     echo "   This machine looks like a 🖥️  server (no graphical session)."
     echo "   Tip: ./install.sh --laptop or --server asks only about the modules for that kind of machine."
 fi
+[[ "$YES" == "1" ]] && echo "   ✅ -y: answering yes to every question."
 
 not_for_here=()
+
+# ask <prompt>: y/N question; with -y the answer is yes without asking
+ask() {
+    local choice
+    if [[ "$YES" == "1" ]]; then
+        echo "$1 (y/N): y  (auto, -y)"
+        return 0
+    fi
+    read -rp "$1 (y/N): " choice || choice=""
+    [[ "$choice" =~ ^[Yy]$ ]]
+}
 
 # ask_parts <module>: ask about each part of the module (skipping parts that
 # don't fit --laptop / --server), then set up only the chosen ones
 ask_parts() {
-    local mod="$1" key pwhere name pdesc choice chosen=()
+    local mod="$1" key pwhere name pdesc chosen=()
     while IFS='|' read -r key pwhere name pdesc <&3; do
         [[ -z "$key" ]] && continue
-        if [[ -n "$ONLY" && "$pwhere" != "both" && "$pwhere" != "$ONLY" ]]; then
+        if [[ "$pwhere" != "both" && "$pwhere" != "${ONLY:-$HERE}" ]] && [[ -n "$ONLY" || "$YES" == "1" ]]; then
             not_for_here+=("$mod/$name")
             continue
         fi
         echo ""
         echo "   ↳ $name  [$(where_label "$pwhere")]"
         echo "     $pdesc"
-        read -rp "     👉 Install $name? (y/N): " choice || choice=""
-        [[ "$choice" =~ ^[Yy]$ ]] && chosen+=("$key")
+        ask "     👉 Install $name?" && chosen+=("$key")
     done 3< <(bash "$BASE_DIR/$mod/setup.sh" --list)
     if [[ ${#chosen[@]} -eq 0 ]]; then
         echo "⏭️  Skipped $mod (nothing chosen)."
@@ -451,6 +470,11 @@ for entry in "${CATALOG[@]}"; do
         not_for_here+=("$mod")
         continue
     fi
+    # -y without --laptop / --server: don't auto-install what doesn't fit here
+    if [[ "$YES" == "1" && -z "$ONLY" && "$where" != "both" && "$where" != "$HERE" ]]; then
+        not_for_here+=("$mod")
+        continue
+    fi
     echo ""
     echo "📦 $mod  [$(where_label "$where")]"
     echo "   $desc"
@@ -461,8 +485,7 @@ for entry in "${CATALOG[@]}"; do
         ask_parts "$mod"
         continue
     fi
-    read -rp "👉 Set up [$mod]? (y/N): " choice
-    if [[ "$choice" =~ ^[Yy]$ ]]; then
+    if ask "👉 Set up [$mod]?"; then
         setup_with_check "$mod"
     else
         echo "⏭️  Skipped $mod."
@@ -471,7 +494,7 @@ done
 
 echo ""
 if [[ ${#not_for_here[@]} -gt 0 ]]; then
-    echo "⏭️  Not asked (not for a $ONLY): ${not_for_here[*]}"
+    echo "⏭️  Not asked (not for a ${ONLY:-$HERE}): ${not_for_here[*]}"
 fi
 echo "✅ Done! Please restart your terminal or run: source ~/.bashrc"
 echo "   Later, update everything with: ./install.sh --update"
