@@ -32,7 +32,9 @@ for entry in "${CATALOG[@]}"; do MODULES+=("${entry%%|*}"); done
 usage() {
     cat <<'EOF'
 Usage:
-  ./install.sh                     Ask for each module whether to set it up
+  ./install.sh                     Ask about every module (warns when one doesn't fit this machine)
+  ./install.sh --laptop            Ask only about modules for a laptop (laptop-only and both)
+  ./install.sh --server            Ask only about modules for a server (server-only and both)
   ./install.sh --update            Pull the latest box-init, then re-run the setup of every
                                    module already set up on this machine (no questions)
   ./install.sh --update neovim ... Pull, then re-run only these modules
@@ -156,6 +158,7 @@ update() {
     echo "   Restart Neovim / Ghostty / your shell to pick up the changes."
 }
 
+ONLY=""
 case "${1:-}" in
     -h | --help)
         usage
@@ -166,6 +169,9 @@ case "${1:-}" in
         update "$@"
         exit 0
         ;;
+    --laptop | --server)
+        ONLY="${1#--}"
+        ;;
     "") ;;
     *)
         echo "Unknown option: $1"
@@ -175,7 +181,10 @@ case "${1:-}" in
 esac
 
 # Is this machine a laptop/desktop (graphical session) or a server?
-if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}" ]]; then
+# --laptop / --server say it explicitly (the check can't tell over SSH).
+if [[ -n "$ONLY" ]]; then
+    HERE="$ONLY"
+elif [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}" ]]; then
     HERE="laptop"
 else
     HERE="server"
@@ -192,14 +201,26 @@ where_label() {
 echo "=========================================="
 echo "   🚀 Setting up box-init environment"
 echo "=========================================="
-if [[ "$HERE" == "laptop" ]]; then
+if [[ "$ONLY" == "laptop" ]]; then
+    echo "   💻 Laptop setup (--laptop): only modules for a laptop."
+elif [[ "$ONLY" == "server" ]]; then
+    echo "   🖥️  Server setup (--server): only modules for a server."
+elif [[ "$HERE" == "laptop" ]]; then
     echo "   This machine looks like a 💻 laptop/desktop (graphical session)."
+    echo "   Tip: ./install.sh --laptop or --server asks only about the modules for that kind of machine."
 else
     echo "   This machine looks like a 🖥️  server (no graphical session)."
+    echo "   Tip: ./install.sh --laptop or --server asks only about the modules for that kind of machine."
 fi
+
+not_for_here=()
 
 for entry in "${CATALOG[@]}"; do
     IFS='|' read -r mod where desc <<<"$entry"
+    if [[ -n "$ONLY" && "$where" != "both" && "$where" != "$ONLY" ]]; then
+        not_for_here+=("$mod")
+        continue
+    fi
     echo ""
     echo "📦 $mod  [$(where_label "$where")]"
     echo "   $desc"
@@ -221,5 +242,8 @@ for entry in "${CATALOG[@]}"; do
 done
 
 echo ""
+if [[ ${#not_for_here[@]} -gt 0 ]]; then
+    echo "⏭️  Not asked (not for a $ONLY): ${not_for_here[*]}"
+fi
 echo "✅ Done! Please restart your terminal or run: source ~/.bashrc"
 echo "   Later, update everything with: ./install.sh --update"

@@ -52,10 +52,21 @@ sudo apt install -y pipes-sh cava
 ```bash
 git clone https://github.com/mohsen-mohseni/box-init.git ~/.box-init
 cd ~/.box-init
-./install.sh
+./install.sh --laptop    # on your laptop
+./install.sh --server    # on a server / VM
 ```
 
-`install.sh` asks about each module (y/N), so you set up only what that machine needs. Each question says where the module belongs (**💻 laptop only**, **🖥️ server only** or **💻🖥️ laptop & server**), and warns you if it doesn't match the machine you're on (it checks for a graphical session). Modules with several parts, like `desktop-gnome`, list them indented below and then ask about each part separately:
+`install.sh` asks about each module (y/N), so you set up only what that machine needs. Every module is labeled with where it belongs: **💻 laptop only**, **🖥️ server only** or **💻🖥️ laptop & server** (see the *Where* column in the modules table above).
+
+| Command | Asks about |
+| :--- | :--- |
+| `./install.sh --laptop` | Only modules for a laptop: 💻 laptop-only and 💻🖥️ both |
+| `./install.sh --server` | Only modules for a server: 🖥️ server-only and 💻🖥️ both |
+| `./install.sh` | Every module. It guesses the machine type (a graphical session means laptop) and warns before a module that doesn't fit. Over SSH the guess says "server" even on a laptop, so prefer the flags |
+
+Modules with several parts, like `desktop-gnome`, list their parts indented (`↳`) and then ask about each part separately.
+
+Typical picks:
 
 | Machine | Modules you usually want |
 | :--- | :--- |
@@ -78,7 +89,8 @@ One command per machine, no questions:
 
 | Command | What it does |
 | :--- | :--- |
-| `./install.sh` | Ask about each module and set up the ones you pick |
+| `./install.sh --laptop` / `--server` | Ask only about the modules for that kind of machine and set up the ones you pick |
+| `./install.sh` | Ask about every module |
 | `./install.sh --update` | Pull, then update every module set up on this machine |
 | `./install.sh --update neovim ghostty` | Pull, then update only these modules |
 | `./<module>/setup.sh` | Set up or update one module by hand (for example `./neovim/setup.sh`) |
