@@ -1,6 +1,6 @@
 # 🖥️ GNOME desktop extensions
 
-Makes GNOME more modern and productive without replacing it: a set of GNOME extensions, installed for your user only (`~/.local/share/gnome-shell/extensions`) from the official GNOME Extensions API, with no `sudo`. Each one is optional, and the settings are chosen to stay light on the CPU and GPU.
+**💻 Laptop only** (it needs a GNOME desktop session). Makes GNOME more modern and productive without replacing it: a set of GNOME extensions, installed for your user only (`~/.local/share/gnome-shell/extensions`) from the official GNOME Extensions API, with no `sudo`. Each one is optional, and the settings are chosen to stay light on the CPU and GPU.
 
 ## ⚙️ Installation
 ```bash

@@ -3,7 +3,31 @@ set -euo pipefail
 
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome" "clipboard" "shot" "lazydocker")
+# Where each module belongs: laptop (a GNOME desktop), server (over SSH) or both
+#   name | where | what it does
+CATALOG=(
+    "bash|both|Readable prompt, command highlighting, aliases, shared history"
+    "ble-sh|both|Command autosuggestions while you type in Bash"
+    "vim|both|Vim with the Molokai theme (handy on servers without Neovim)"
+    "neovim|both|LazyVim IDE for Python/Django: search, Git diff review, debugger"
+    "ghostty|laptop|Ghostty terminal with the Monokai Pro theme"
+    "desktop-gnome|laptop|GNOME extensions, each asked separately:"
+    "clipboard|laptop|Clipboard history for every app (Super+Shift+V)"
+    "shot|laptop|Send your latest screenshot to the server, path copied"
+    "lazydocker|both|Terminal dashboard for Docker (wherever you can run Docker)"
+)
+# Sub-items of a module, shown indented under it (the module asks about each)
+SUBITEMS_desktop_gnome=(
+    "Advanced Alt-Tab  Alt+Tab shows only the current monitor's windows"
+    "Vitals            CPU, memory, temperature, network in the top bar"
+    "Search Light      Spotlight-style search box (Super+F)"
+    "GSConnect         Android phone: notifications, shared clipboard, files"
+    "Blur my Shell     Frosted-glass top bar, dock and overview"
+    "Rounded Corners   Rounded corners on every window"
+)
+
+MODULES=()
+for entry in "${CATALOG[@]}"; do MODULES+=("${entry%%|*}"); done
 
 usage() {
     cat <<'EOF'
@@ -150,13 +174,45 @@ case "${1:-}" in
         ;;
 esac
 
+# Is this machine a laptop/desktop (graphical session) or a server?
+if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}" ]]; then
+    HERE="laptop"
+else
+    HERE="server"
+fi
+
+where_label() {
+    case "$1" in
+        laptop) echo "💻 laptop only" ;;
+        server) echo "🖥️  server only" ;;
+        both) echo "💻🖥️  laptop & server" ;;
+    esac
+}
+
 echo "=========================================="
 echo "   🚀 Setting up box-init environment"
 echo "=========================================="
+if [[ "$HERE" == "laptop" ]]; then
+    echo "   This machine looks like a 💻 laptop/desktop (graphical session)."
+else
+    echo "   This machine looks like a 🖥️  server (no graphical session)."
+fi
 
-for mod in "${MODULES[@]}"; do
+for entry in "${CATALOG[@]}"; do
+    IFS='|' read -r mod where desc <<<"$entry"
     echo ""
-    read -rp "👉 Do you want to setup [$mod]? (y/N): " choice
+    echo "📦 $mod  [$(where_label "$where")]"
+    echo "   $desc"
+    subs_var="SUBITEMS_${mod//-/_}[@]"
+    if [[ -n "${!subs_var+x}" ]]; then
+        for sub in "${!subs_var}"; do
+            echo "     ↳ $sub"
+        done
+    fi
+    if [[ "$where" != "both" && "$where" != "$HERE" ]]; then
+        echo "   ⚠️  Meant for a $where; this machine looks like a $HERE."
+    fi
+    read -rp "👉 Set up [$mod]? (y/N): " choice
     if [[ "$choice" =~ ^[Yy]$ ]]; then
         run_module "$mod"
     else

@@ -31,17 +31,17 @@ sudo apt install -y pipes-sh cava
 
 ## 📦 Modules
 
-| Module | Purpose | Install method & source |
-| :--- | :--- | :--- |
-| [`bash/`](./bash) | Readable prompt, command highlighting, aliases and completions | Copied directly into `$HOME` |
-| [`ble-sh/`](./ble-sh) | Command autosuggestions in Bash (ghost autosuggestion) | Binary downloaded from official **GitHub Releases** |
-| [`vim/`](./vim) | Vim config with the **Molokai** theme and a custom status line | Theme and config files shipped with the module (offline) |
-| [`neovim/`](./neovim) | LazyVim-based IDE for Python/Django with Monokai Pro, Git diff review and debugger | Official Neovim, `ripgrep`, `fd` and `tree-sitter` binaries from **GitHub Releases** into `~/.local/bin` |
-| [`ghostty/`](./ghostty) | Fast Ghostty terminal with the Monokai Pro theme and 100k scrollback | Downloaded from official **GitHub Releases** into `~/.local/bin` |
-| [`desktop-gnome/`](./desktop-gnome) | Optional GNOME extensions, asked one by one: per-monitor Alt+Tab, Vitals system monitor, Search Light (`Super + F`), GSConnect (Android phone), Blur my Shell, rounded window corners | Installed directly from the official **GNOME Extensions API** |
-| [`clipboard/`](./clipboard) | Clipboard history for every app on the laptop (Chrome, Ghostty, Neovim over SSH); `Super + Shift + V` | **Clipboard Indicator** extension from the official **GNOME Extensions API** |
-| [`shot/`](./shot) | `shot` sends your latest laptop screenshot to the server and copies its path, ready to paste to Claude | Script copied into `~/.local/bin` (uses your SSH config) |
-| [`lazydocker/`](./lazydocker) | Terminal dashboard for Docker: containers, logs, stats, compose services in one screen | Official binary from **GitHub Releases** into `~/.local/bin` |
+| Module | Where | Purpose | Install method & source |
+| :--- | :--- | :--- | :--- |
+| [`bash/`](./bash) | 💻🖥️ both | Readable prompt, command highlighting, aliases and completions | Copied directly into `$HOME` |
+| [`ble-sh/`](./ble-sh) | 💻🖥️ both | Command autosuggestions in Bash (ghost autosuggestion) | Binary downloaded from official **GitHub Releases** |
+| [`vim/`](./vim) | 💻🖥️ both | Vim config with the **Molokai** theme and a custom status line | Theme and config files shipped with the module (offline) |
+| [`neovim/`](./neovim) | 💻🖥️ both | LazyVim-based IDE for Python/Django with Monokai Pro, Git diff review and debugger | Official Neovim, `ripgrep`, `fd` and `tree-sitter` binaries from **GitHub Releases** into `~/.local/bin` |
+| [`ghostty/`](./ghostty) | 💻 laptop | Fast Ghostty terminal with the Monokai Pro theme and 100k scrollback | Downloaded from official **GitHub Releases** into `~/.local/bin` |
+| [`desktop-gnome/`](./desktop-gnome) | 💻 laptop | Optional GNOME extensions, each asked separately:<br>↳ Advanced Alt-Tab: `Alt + Tab` per monitor<br>↳ Vitals: system monitor in the top bar<br>↳ Search Light: search box on `Super + F`<br>↳ GSConnect: Android phone integration<br>↳ Blur my Shell: frosted-glass top bar and dock<br>↳ Rounded Window Corners | Installed directly from the official **GNOME Extensions API** |
+| [`clipboard/`](./clipboard) | 💻 laptop | Clipboard history for every app on the laptop (Chrome, Ghostty, Neovim over SSH); `Super + Shift + V` | **Clipboard Indicator** extension from the official **GNOME Extensions API** |
+| [`shot/`](./shot) | 💻 laptop | `shot` sends your latest laptop screenshot to the server and copies its path, ready to paste to Claude | Script copied into `~/.local/bin` (uses your SSH config) |
+| [`lazydocker/`](./lazydocker) | 💻🖥️ both | Terminal dashboard for Docker: containers, logs, stats, compose services in one screen | Official binary from **GitHub Releases** into `~/.local/bin` |
 
 ---
 
@@ -55,7 +55,7 @@ cd ~/.box-init
 ./install.sh
 ```
 
-`install.sh` asks about each module (y/N), so you set up only what that machine needs:
+`install.sh` asks about each module (y/N), so you set up only what that machine needs. Each question says where the module belongs (**💻 laptop only**, **🖥️ server only** or **💻🖥️ laptop & server**), and warns you if it doesn't match the machine you're on (it checks for a graphical session). Modules with several parts, like `desktop-gnome`, list them indented below and then ask about each part separately:
 
 | Machine | Modules you usually want |
 | :--- | :--- |

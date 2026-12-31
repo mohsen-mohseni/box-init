@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# GNOME desktop extensions, installed for the current user only (no sudo) from
-# the official GNOME Extensions API. Asks about each one, so every laptop gets
-# only what you want. Extensions already installed are updated without asking.
+# GNOME desktop extensions (💻 laptop only: they need a GNOME session),
+# installed for the current user only (no sudo) from the official GNOME
+# Extensions API. Asks about each one, so every laptop gets only what you want. Extensions already installed are updated without asking.
 #
 #   ./setup.sh          ask for each extension not installed yet; update the rest
 #   ./setup.sh --all    install / update all of them without asking
@@ -147,7 +147,9 @@ for entry in "${EXTENSIONS[@]}"; do
         continue
     else
         echo ""
-        read -rp "👉 Install $name? $desc (y/N): " choice
+        echo "   ↳ $name  [💻 laptop only]"
+        echo "     $desc"
+        read -rp "     👉 Install $name? (y/N): " choice
         if [[ ! "$choice" =~ ^[Yy]$ ]]; then
             skipped+=("$name")
             continue
