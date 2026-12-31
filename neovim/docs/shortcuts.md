@@ -1,5 +1,7 @@
 # ⌨️ Shortcuts
 
+[← Neovim](../README.md) · [Browser preview](./browser-preview.md) · [Troubleshooting](./troubleshooting.md)
+
 The same shortcuts as **PyCharm's "Default for GNOME" keymap**, plus `Ctrl + Y` / `Ctrl + Shift + Z` for redo.
 
 * Keys joined with `→` are pressed **one after another**: tap `Space`, release it, then tap the next key. After tapping `Space`, wait a moment for a popup listing every key you can press next.

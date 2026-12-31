@@ -1,12 +1,23 @@
 # 🐳 lazydocker
 
-A full-screen Docker dashboard in the terminal, like lazygit for Git: containers, logs, stats and compose services in one screen instead of typing `docker ps`, `docker logs -f`, `docker restart` and `docker exec` over and over.
+**A full-screen Docker dashboard in the terminal, like lazygit for Git: containers, logs, stats and compose services in one screen.**
 
-Installs the official binary from **GitHub Releases** into `~/.local/bin`, with no `sudo`. Running `./setup.sh` again updates it to the latest release.
+| | |
+| :--- | :--- |
+| **Where** | 💻🖥️ laptop & server (any machine where your user can run Docker) |
+| **Needs sudo** | No |
+| **Installs to** | `~/.local/bin/lazydocker` |
+| **Source** | Official binary from [GitHub Releases](https://github.com/jesseduffield/lazydocker/releases) |
+
+---
 
 ## ⚙️ Installation
+Instead of typing `docker ps`, `docker logs -f`, `docker restart` and `docker exec` over and over, you see everything at once and act with single keys.
+
 ```bash
-./setup.sh
+./install.sh            # answer y to [lazydocker]
+# or directly:
+./lazydocker/setup.sh
 ```
 
 It needs a user that can use Docker (`docker ps` works without `sudo`). On a machine where you can't use Docker, it installs but has nothing to show.
@@ -27,7 +38,16 @@ Run `lazydocker` (in a folder with a `docker-compose.yml`, it shows that project
 | Clean up unused images, containers, volumes | `b` (bulk commands) |
 | All keys / quit | `?` / `q` |
 
+## 🔄 Updating
+
+`./install.sh --update` checks GitHub for a new lazydocker release and installs it only when there is one. Running `./lazydocker/setup.sh` yourself does the same (it skips the download when you already have the latest version).
+
 ## 🛠️ Troubleshooting
 
 * **"permission denied … docker.sock":** your user isn't allowed to use Docker. Ask an admin to add you to the `docker` group (`sudo usermod -aG docker <user>`), then log in again.
-* **Uninstall:** `rm ~/.local/bin/lazydocker`
+
+## 🗑️ Uninstall
+
+```bash
+rm ~/.local/bin/lazydocker
+```

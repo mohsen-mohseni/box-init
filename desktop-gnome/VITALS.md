@@ -1,5 +1,7 @@
 # 📊 Vitals: what every reading means
 
+[← desktop-gnome](./README.md)
+
 Vitals sits in the middle of the top bar, next to the clock. This guide follows its menu row by row, so you can look up any line you see. It's written for developers, not hardware specialists.
 
 * [How to read the menu](#-how-to-read-the-menu)

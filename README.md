@@ -1,121 +1,264 @@
 # 🛠️ box-init
 
-A modular, safe and idempotent collection of my development environment configs and tools for **Ubuntu**.
-Built for quickly bootstrapping virtual machines (VMs) and fresh systems, with a focus on **running without `sudo` (rootless)** and using official sources and offline assets.
+**Set up your laptop and servers the same way every time: one command, no `sudo`, everything optional.**
+
+box-init is a modular installer for an Ubuntu developer workstation: a fast terminal, a PyCharm-style Neovim IDE, a better Bash, and a set of GNOME improvements. It works the same on a fresh laptop and on a shared server where you have no root access. It asks before installing anything, and installs only from official sources. Running it again later updates only what changed.
+
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%2B-E95420?logo=ubuntu&logoColor=white)
+![Shell](https://img.shields.io/badge/shell-Bash%204%2B-4EAA25?logo=gnubash&logoColor=white)
+![Rootless](https://img.shields.io/badge/sudo-not%20required-2ea44f)
+![GNOME](https://img.shields.io/badge/GNOME-45%2B-4A86CF?logo=gnome&logoColor=white)
 
 ---
 
-## 📋 Prerequisites
+## ✨ Highlights
 
-The scripts are written to work without `root` access and place files under `$HOME`, `~/.local` and `~/.config`.
+* **🔓 Rootless.** Everything goes into your home directory (`~/.local`, `~/.config`). It works on servers where you can't use `sudo`.
+* **🧩 Modular and optional.** Nine modules, each asked y/N. Modules with several parts, like the GNOME extensions, ask about each part separately.
+* **💻 / 🖥️ Laptop or server aware.** Every module is labeled *laptop only*, *server only* or *laptop & server*. `--laptop` and `--server` show only what fits the machine.
+* **🔄 Smart updates.** `./install.sh --update` pulls the latest box-init and re-runs only the modules whose files or upstream versions changed: Neovim, its plugins, ble.sh, lazydocker, GNOME extensions.
+* **🛡️ Safe to re-run.** Existing configs are backed up before they're replaced, a failed download never leaves a broken install behind, and nothing runs twice for no reason.
+* **📦 Official sources only.** GitHub Releases, the GNOME Extensions website, and files shipped in this repo. No third-party mirrors, no `curl | sh`.
 
-### 1. Base prerequisites (present on most Ubuntu installs)
-These tools are needed to download and extract files from official GitHub releases:
-* `bash` (version 4.0 or newer)
-* `curl`
-* `tar` and `xz-utils`
-* `git`
+---
 
-If you are on a bare VM and have `sudo` access, you can install them all at once:
+## 🚀 Quick start
+
 ```bash
-sudo apt update && sudo apt install -y curl git tar xz-utils vim
+git clone https://github.com/mohsen-mohseni/box-init.git ~/box-init
+cd ~/box-init
+
+./install.sh --laptop     # on your laptop (GNOME desktop)
+./install.sh --server     # on a server or VM you reach over SSH
 ```
 
-### 2. Optional prerequisites (desktop environments only)
-If you run this repo on a **laptop/desktop** (not a headless server/VM) and want the terminal animations:
+Answer **y** to the modules you want, then open a new terminal. Later, update everything with:
+
 ```bash
-sudo apt install -y pipes-sh cava
+./install.sh --update
 ```
+
+Want everything without questions? Add `-y`: `./install.sh --laptop -y`.
 
 ---
 
 ## 📦 Modules
 
-| Module | Where | Purpose | Install method & source |
-| :--- | :--- | :--- | :--- |
-| [`bash/`](./bash) | 💻🖥️ both | Readable prompt, command highlighting, aliases and completions | Copied directly into `$HOME` |
-| [`ble-sh/`](./ble-sh) | 💻🖥️ both | Command autosuggestions in Bash (ghost autosuggestion) | Binary downloaded from official **GitHub Releases** |
-| [`vim/`](./vim) | 💻🖥️ both | Vim config with the **Molokai** theme and a custom status line | Theme and config files shipped with the module (offline) |
-| [`neovim/`](./neovim) | 💻🖥️ both | LazyVim-based IDE for Python/Django with Monokai Pro, Git diff review and debugger | Official Neovim, `ripgrep`, `fd` and `tree-sitter` binaries from **GitHub Releases** into `~/.local/bin` |
-| [`ghostty/`](./ghostty) | 💻 laptop | Fast Ghostty terminal with the Monokai Pro theme and 100k scrollback | Downloaded from official **GitHub Releases** into `~/.local/bin` |
-| [`desktop-gnome/`](./desktop-gnome) | 💻 laptop | Optional GNOME extensions, each asked separately:<br>↳ Advanced Alt-Tab: `Alt + Tab` per monitor<br>↳ Vitals: system monitor in the top bar<br>↳ Search Light: search box on `Super + F`<br>↳ GSConnect: Android phone integration<br>↳ Blur my Shell: frosted-glass top bar and dock<br>↳ Rounded Window Corners | Installed directly from the official **GNOME Extensions API** |
-| [`clipboard/`](./clipboard) | 💻 laptop | Clipboard history for every app on the laptop (Chrome, Ghostty, Neovim over SSH); `Super + Shift + V` | **Clipboard Indicator** extension from the official **GNOME Extensions API** |
-| [`shot/`](./shot) | 💻 laptop | `shot` sends your latest laptop screenshot to the server and copies its path, ready to paste to Claude | Script copied into `~/.local/bin` (uses your SSH config) |
-| [`lazydocker/`](./lazydocker) | 💻🖥️ both | Terminal dashboard for Docker: containers, logs, stats, compose services in one screen | Official binary from **GitHub Releases** into `~/.local/bin` |
+| Module | Where | What you get |
+| :--- | :--- | :--- |
+| [**bash**](./bash) | 💻🖥️ both | Readable prompt, colored tools, handy aliases, and history that's large, deduplicated and shared between terminals |
+| [**ble-sh**](./ble-sh) | 💻🖥️ both | Fish-style autosuggestions and syntax highlighting while you type in Bash |
+| [**vim**](./vim) | 💻🖥️ both | Vim with the Molokai theme, a detailed status line and persistent undo; works offline |
+| [**neovim**](./neovim) | 💻🖥️ both | A PyCharm replacement for Python/Django: PyCharm shortcuts, Pyright, Ruff, debugger, Git diff review, fast search, browser preview |
+| [**ghostty**](./ghostty) | 💻 laptop | The Ghostty terminal with Monokai Pro, 100k-line scrollback, and keys freed for the Neovim shortcuts |
+| [**desktop-gnome**](./desktop-gnome) | 💻 laptop | GNOME extensions, each asked separately:<br>↳ **Advanced Alt-Tab**: `Alt + Tab` per monitor<br>↳ **Vitals**: CPU, memory, temperature and network in the top bar ([what every reading means](./desktop-gnome/VITALS.md))<br>↳ **Search Light**: Spotlight-style search on `Super + F`<br>↳ **GSConnect**: Android phone notifications, shared clipboard, files<br>↳ **Blur my Shell**: frosted-glass top bar and dock<br>↳ **Rounded Window Corners** |
+| [**clipboard**](./clipboard) | 💻 laptop | Clipboard history for every app, including Neovim and Ghostty over SSH (`Super + Shift + V`) |
+| [**shot**](./shot) | 💻 laptop | `shot` sends your latest screenshot to the server and copies its path, ready to paste to Claude |
+| [**lazydocker**](./lazydocker) | 💻🖥️ both | A full-screen Docker dashboard: containers, logs, stats and compose services |
+
+**Typical picks**
+
+| Machine | Modules |
+| :--- | :--- |
+| 💻 Laptop | `bash`, `ble-sh`, `ghostty`, `desktop-gnome`, `clipboard`, `shot`, `lazydocker` (plus `neovim` if you also edit locally) |
+| 🖥️ Server / VM | `bash`, `ble-sh`, `vim`, `neovim` |
 
 ---
 
-## 🚀 Usage
-
-### 1. First time on a machine
+## 📥 Installing
 
 ```bash
-git clone https://github.com/mohsen-mohseni/box-init.git ~/.box-init
-cd ~/.box-init
-./install.sh --laptop    # on your laptop
-./install.sh --server    # on a server / VM
+./install.sh --laptop
 ```
 
-`install.sh` asks about each module (y/N), so you set up only what that machine needs. Every module is labeled with where it belongs: **💻 laptop only**, **🖥️ server only** or **💻🖥️ laptop & server** (see the *Where* column in the modules table above).
+Each module is shown with its label and a one-line description, then asked y/N:
+
+```
+==========================================
+   🚀 Setting up box-init environment
+==========================================
+   💻 Laptop setup (--laptop): only modules for a laptop.
+
+📦 neovim  [💻🖥️  laptop & server]
+   LazyVim IDE for Python/Django: search, Git diff review, debugger
+👉 Set up [neovim]? (y/N): y
+
+📦 desktop-gnome  [💻 laptop only]
+   GNOME extensions, each asked separately
+
+   ↳ Vitals  [💻 laptop only]
+     CPU, memory, temperature and network speed in the top bar
+     👉 Install Vitals? (y/N): y
+   …
+```
+
+### Choosing what's asked
 
 | Command | Asks about |
 | :--- | :--- |
-| `./install.sh --laptop` | Only modules for a laptop: 💻 laptop-only and 💻🖥️ both |
-| `./install.sh --server` | Only modules for a server: 🖥️ server-only and 💻🖥️ both |
-| `./install.sh` | Every module. It guesses the machine type (a graphical session means laptop) and warns before a module that doesn't fit. Over SSH the guess says "server" even on a laptop, so prefer the flags |
+| `./install.sh --laptop` | Modules and parts for a laptop: 💻 laptop-only and 💻🖥️ both |
+| `./install.sh --server` | Modules and parts for a server: 🖥️ server-only and 💻🖥️ both. It lists what it left out at the end |
+| `./install.sh` | Every module. It guesses the machine type (a graphical session means laptop) and warns before a module that doesn't fit. Over SSH it guesses "server" even on a laptop, so prefer the flags |
 
-Modules with several parts, like `desktop-gnome`, aren't asked as one module: each part is asked directly, indented (`↳`) with its own label, and only the parts you pick are installed. `--laptop` / `--server` filter the parts too, so a part that doesn't fit the machine isn't asked.
+### Answering yes to everything
 
-Typical picks:
-
-| Machine | Modules you usually want |
+| Command | Result |
 | :--- | :--- |
-| Laptop (GNOME desktop) | `bash`, `ble-sh`, `ghostty`, `desktop-gnome`, `clipboard`, `shot`, `lazydocker` (plus `neovim` if you edit locally) |
-| Server / VM over SSH | `bash`, `ble-sh`, `vim`, `neovim` |
+| `./install.sh --laptop -y` | Sets up every laptop module and every extension, without a single question |
+| `./install.sh --server -y` | Sets up every server module |
+| `./install.sh -y` | Sets up everything that fits the detected machine type (modules that don't fit are left out, not forced) |
 
-When it finishes, open a new terminal (or run `source ~/.bashrc`).
+`-y` and `--yes` mean the same.
 
-### 2. Updating later
+### Running it again
+
+Answering **y** to a module that's already set up doesn't reinstall it blindly. It checks first and prints either `✅ bash is up to date, nothing to do.` or the reason it's updating, for example `⬆️ neovim needs an update: plugin updates for 3`.
+
+When it's done, open a new terminal (or run `source ~/.bashrc`). Modules that install GNOME extensions need **one log out and log back in**: on Wayland, GNOME only loads new extensions at login.
+
+---
+
+## 🔄 Keeping it up to date
 
 ```bash
-cd ~/.box-init
+cd ~/box-init
 ./install.sh --update
 ```
 
 One command per machine, no questions:
-1. Pulls the latest box-init (`git pull`).
-2. Finds the modules set up on that machine (by what their setup created, so modules you set up by running their own `setup.sh` count too).
-3. **Checks each one** and re-runs only the modules that need it:
-   * box-init's files for the module changed (docs don't count), or
-   * a new upstream version is out: Neovim, Neovim plugins, ble.sh, lazydocker, or the GNOME extensions you have installed.
-4. Prints what it updated and what was already up to date. Then restart Neovim, Ghostty or your shell to use the changes.
+
+1. **Pulls** the latest box-init (`git pull`; works without an upstream branch set).
+2. **Finds** the modules set up on this machine, by what their setup created, so modules you set up with their own `setup.sh` count too.
+3. **Checks** each one, and re-runs only those that need it:
+   * box-init's files for the module changed (README and doc changes don't count), or
+   * a new upstream version is out: Neovim, Neovim plugins, ble.sh, lazydocker, Clipboard Indicator, or any GNOME extension you have installed.
+4. **Reports** what it updated, what was already current, and what it couldn't check.
 
 ```
-==> Checking for updates: bash ble-sh neovim
+==> Checking for updates: bash ble-sh vim neovim
    ✅ bash           up to date
    ⬆️  ble-sh         new version: ble-0.4.0-devel3-1.tar.xz → ble-0.4.0-devel3-2.tar.xz
+   ✅ vim            up to date
    ⬆️  neovim         box-init's files for it changed; plugin updates for 3
 ```
 
-The same check runs when you answer **y** to a module that's already set up in `./install.sh`: if nothing changed it says *up to date, nothing to do*; otherwise it says why and updates it. GNOME extensions are checked one by one too, so only the ones with a new version are downloaded again.
+Inside a module, only what changed is downloaded again. For example, Neovim isn't re-downloaded when you already have the latest release, and of your GNOME extensions only the ones with a new version are.
 
-* What was installed is recorded in `~/.local/state/box-init/` after each successful setup. The first `--update` after this feature runs every module once, to create those records.
-* Add `--force` to re-run modules even when they're up to date: `./install.sh --update --force`.
-* Offline, the version check can't run: those modules are skipped with a warning, unless their files changed.
+* **Where the records live:** what was installed is recorded in `~/.local/state/box-init/` after each successful setup. The first `--update` on a machine re-runs every module once to create those records.
+* **When a setup fails:** it isn't recorded, so the next `--update` tries it again. The other modules still run, and the failed ones are listed at the end.
+* **Offline:** modules whose files didn't change are skipped with a warning instead of failing.
+* **When the pull fails:** if `git pull` can't fast-forward (local changes or a diverged branch), `--update` stops before running anything.
+
+---
+
+## 📖 Command reference
 
 | Command | What it does |
 | :--- | :--- |
-| `./install.sh --laptop` / `--server` | Ask only about the modules for that kind of machine and set up the ones you pick |
-| `./install.sh` | Ask about every module |
+| `./install.sh --laptop` | Ask about the modules for a laptop and set up the ones you pick |
+| `./install.sh --server` | Ask about the modules for a server and set up the ones you pick |
+| `./install.sh` | Ask about every module (with a warning before modules that don't fit this machine) |
+| `./install.sh --laptop -y` | Set up every laptop module without asking (`--server -y` for a server) |
 | `./install.sh --update` | Pull, then update the modules on this machine that need it |
-| `./install.sh --update --laptop` / `--server` | Pull, then update only the modules for that kind of machine (skips the others, even if set up) |
-| `./install.sh --update --force` | Pull, then re-run every module set up on this machine, even if up to date |
+| `./install.sh --update --laptop` | The same, limited to laptop modules (`--server` for server modules) |
 | `./install.sh --update neovim ghostty` | Pull, then check and update only these modules |
-| `./<module>/setup.sh` | Set up or update one module by hand (for example `./neovim/setup.sh`) |
-| `./install.sh --help` | Show these options |
+| `./install.sh --update --force` | Pull, then re-run every module set up here, even if up to date |
+| `./<module>/setup.sh` | Set up or update one module directly, for example `./neovim/setup.sh` |
+| `./desktop-gnome/setup.sh --list` | List the GNOME extensions with their keys and labels (see [desktop-gnome](./desktop-gnome) for more options) |
+| `./install.sh --help` | Show all options |
 
-If `git pull` can't fast-forward (you have local changes, or the branch diverged), `--update` stops before running anything; fix that first. If one module fails, the others still run, and the failed ones are listed at the end.
+---
 
-### 3. Module details
+## 📋 Requirements
 
-Each module has its own README. For Neovim, start with [`neovim/README.md`](./neovim/README.md); the full shortcut list is in [`neovim/docs/shortcuts.md`](./neovim/docs/shortcuts.md).
+* **Ubuntu** 22.04 or newer (other Debian-based distributions usually work too).
+* **`bash` 4+, `curl`, `git`, `tar`, `xz-utils`**: present on almost every Ubuntu install. On a bare VM with `sudo`:
+  ```bash
+  sudo apt update && sudo apt install -y curl git tar xz-utils vim
+  ```
+* **For `neovim`:** `python3` and `python3-venv`, so Mason can install Pyright, Ruff and debugpy.
+* **For the laptop modules:** a GNOME desktop session (GNOME 45 or newer for the extensions).
+* **Optional terminal animations** on a laptop: `sudo apt install -y pipes-sh cava` (the [bash](./bash) module adds a `pipe` alias when they're installed).
+
+No module needs `sudo` itself.
+
+---
+
+## 🧭 How it works
+
+Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a thin layer on top: it asks, runs the module's `setup.sh`, and records what it installed.
+
+| Principle | What it means in practice |
+| :--- | :--- |
+| **Rootless** | Binaries go to `~/.local/bin` or `~/.local/<tool>`, configs to `~/.config` or your dotfiles, GNOME extensions to `~/.local/share/gnome-shell/extensions` |
+| **Non-destructive** | An existing config is backed up with a timestamp (`*.bak.YYYYmmdd-HHMMSS`) before it's replaced. Your `~/.bashrc` only gets one `source` line appended |
+| **Atomic where it matters** | Neovim is unpacked next to the old version and only swapped in after it runs |
+| **Idempotent** | Re-running a setup is always safe; `install.sh` additionally skips modules that are already up to date |
+| **Official sources** | GitHub Releases, extensions.gnome.org, and files shipped in this repo (for example the Molokai theme, so `vim` works offline) |
+
+### Where things are installed
+
+| Module | Files it creates or changes |
+| :--- | :--- |
+| bash | `~/.bashrc.devkit`, one `source` line in `~/.bashrc`, history in `~/.local/state/bash/history`, `git config --global color.ui auto` |
+| ble-sh | `~/.local/share/blesh/`, one line in `~/.blerc` |
+| vim | `~/.vimrc`, `~/.vim/colors/molokai.vim`, `~/.vim/backup/` |
+| neovim | `~/.local/nvim/`, `~/.local/bin/{nvim,rg,fd,tree-sitter}`, `~/.config/nvim/`, plugins and tools in `~/.local/share/nvim/` |
+| ghostty | `~/.config/ghostty/config` (and `~/.local/bin/ghostty` if it installs the app) |
+| desktop-gnome, clipboard | `~/.local/share/gnome-shell/extensions/<uuid>/`, GNOME settings (`gsettings`) |
+| shot | `~/.local/bin/shot`, `~/.config/shot/host` |
+| lazydocker | `~/.local/bin/lazydocker` |
+| install.sh | `~/.local/state/box-init/<module>` (update records) |
+
+Each module's README has an **Uninstall** section.
+
+---
+
+## 🗂️ Repository layout
+
+```
+box-init/
+├── install.sh            # the installer: prompts, --laptop/--server, -y, --update
+├── bash/                 # bashrc.custom → ~/.bashrc.devkit
+├── ble-sh/
+├── vim/                  # vimrc + colors/molokai.vim (offline)
+├── neovim/
+│   ├── config/           # the LazyVim config → ~/.config/nvim
+│   └── docs/             # shortcuts, browser preview, troubleshooting
+├── ghostty/              # config.ghostty
+├── desktop-gnome/        # GNOME extensions + VITALS.md
+├── clipboard/
+├── shot/                 # the shot script
+└── lazydocker/
+```
+
+---
+
+## 📚 Documentation
+
+| Topic | Document |
+| :--- | :--- |
+| Neovim: overview and the most-used shortcuts | [neovim/README.md](./neovim/README.md) |
+| Neovim: every shortcut, grouped by task | [neovim/docs/shortcuts.md](./neovim/docs/shortcuts.md) |
+| Neovim: Markdown/HTML preview and the SSH tunnel | [neovim/docs/browser-preview.md](./neovim/docs/browser-preview.md) |
+| Neovim: troubleshooting, updating, uninstalling | [neovim/docs/troubleshooting.md](./neovim/docs/troubleshooting.md) |
+| Ghostty: config and every useful shortcut | [ghostty/README.md](./ghostty/README.md) |
+| GNOME extensions and their settings | [desktop-gnome/README.md](./desktop-gnome/README.md) |
+| Vitals: what every reading in the menu means | [desktop-gnome/VITALS.md](./desktop-gnome/VITALS.md) |
+| Clipboard history: usage and what gets recorded | [clipboard/README.md](./clipboard/README.md) |
+| Screenshots to the server | [shot/README.md](./shot/README.md) |
+| Docker dashboard keys | [lazydocker/README.md](./lazydocker/README.md) |
+| Bash, ble.sh and Vim | [bash](./bash/README.md) · [ble-sh](./ble-sh/README.md) · [vim](./vim/README.md) |
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Fix |
+| :--- | :--- |
+| `--update` says `git pull failed` | You have local changes or a diverged branch. Commit or stash them (`git stash`), then run again |
+| A module says it's up to date, but you want it re-run | `./install.sh --update --force <module>` |
+| A GNOME extension doesn't appear after installing | Log out and back in once. Then see [desktop-gnome → Troubleshooting](./desktop-gnome/README.md#️-troubleshooting) |
+| Neovim shortcuts don't work over SSH | Keys are handled by the terminal on your laptop: install the [ghostty](./ghostty) module there and restart Ghostty |
+| `Couldn't check (offline?)` during `--update` | No internet access to GitHub or extensions.gnome.org. Run it again when you're online |
+| Anything else in Neovim | [neovim/docs/troubleshooting.md](./neovim/docs/troubleshooting.md) |

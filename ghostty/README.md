@@ -1,6 +1,14 @@
-# 🖥️ Ghostty Terminal Setup
+# 🖥️ ghostty
 
-Installs and configures the fast **Ghostty** terminal for backend development and SRE work.
+**The Ghostty terminal, set up for backend and SRE work: Monokai Pro, JetBrains Mono, 100,000 lines of scrollback, and the keys the Neovim module needs.**
+
+| | |
+| :--- | :--- |
+| **Where** | 💻 laptop only (install it on the machine you type on; over SSH, keys are handled by your local terminal) |
+| **Needs sudo** | No |
+| **Installs to** | `~/.config/ghostty/config` (and `~/.local/bin/ghostty` when it installs the app) |
+
+---
 
 ## ✨ Features
 * **Theme and font:** **Monokai Pro** theme with **JetBrains Mono** (size 12) and a steady, non-blinking block cursor.
@@ -69,12 +77,29 @@ Resize a split by dragging its border with the mouse. Moving between splits uses
 To see the exact shortcuts of your installed version, run `ghostty +list-keybinds`.
 
 ## ⚙️ Installation
-* The config is always placed at `~/.config/ghostty/config` (any existing config is backed up first).
-* On systems with a graphical desktop, the latest official release is installed without `sudo` into `~/.local/bin/ghostty`. On headless servers/VMs, the GUI binary is skipped automatically.
-* Install it on the machine you type on. When you SSH into a server, the keys are handled by your local terminal.
 
 ```bash
-./setup.sh
+./install.sh --laptop   # answer y to [ghostty]
+# or directly:
+./ghostty/setup.sh
 ```
 
-Restart Ghostty after installing. If it reports a config error, run `ghostty +validate-config`.
+* **Config:** always placed at `~/.config/ghostty/config`; an existing config is backed up first (`config.bak.<date>`).
+* **The app:** if Ghostty is already installed, it's kept as it is. If not, setup looks for an official AppImage; when there's none for your system, it suggests the rootless Flatpak instead:
+  ```bash
+  flatpak install --user flathub com.mitchellh.ghostty
+  ```
+* **Headless servers:** only the config is placed, the app is skipped.
+
+Restart Ghostty completely after installing (close every window, or `pkill ghostty`). If it reports a config error, run `ghostty +validate-config`.
+
+## 🔄 Updating
+
+`./install.sh --update` re-runs this module whenever `config.ghostty` changes in box-init. Reload the config in a running Ghostty with `Ctrl + Shift + ,`. The Ghostty app itself is updated by however you installed it (Flatpak, package manager).
+
+## 🗑️ Uninstall
+
+```bash
+rm ~/.config/ghostty/config        # restore a backup from config.bak.<date> if you had one
+rm -f ~/.local/bin/ghostty         # only if box-init installed the app
+```

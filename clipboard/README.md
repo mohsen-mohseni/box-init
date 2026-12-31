@@ -1,12 +1,21 @@
-# 📋 Clipboard history
+# 📋 clipboard
 
-A history of everything you copy on the laptop, like PyCharm's "Paste from History", but for every app. It uses the **Clipboard Indicator** GNOME extension, installed for your user only (no `sudo`) from the official GNOME Extensions API into `~/.local/share/gnome-shell/extensions`.
+**A history of everything you copy, in every app: like PyCharm's "Paste from History", for the whole laptop.**
 
-Run it **on the laptop** (the GNOME desktop), not on the server. On a server or over SSH, the script does nothing.
+| | |
+| :--- | :--- |
+| **Where** | 💻 laptop only (it needs a GNOME desktop session; on a server or over SSH, setup does nothing) |
+| **Needs sudo** | No |
+| **Installs to** | `~/.local/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com/` |
+| **Source** | The [Clipboard Indicator](https://extensions.gnome.org/extension/779/clipboard-indicator/) extension from the official GNOME Extensions website |
+
+---
 
 ## ⚙️ Installation
 ```bash
-./setup.sh
+./install.sh --laptop   # answer y to [clipboard]
+# or directly:
+./clipboard/setup.sh
 ```
 Then **log out and log back in once**: on Wayland, GNOME only picks up new extensions at login. A clipboard icon appears in the top bar.
 
@@ -45,8 +54,17 @@ Change anything else in its settings:
 gnome-extensions prefs clipboard-indicator@tudmotu.com
 ```
 
+## 🔄 Updating
+
+`./install.sh --update` checks extensions.gnome.org for a new Clipboard Indicator version and downloads it only when there is one; box-init's settings above are applied again. Settings you change yourself (other than those) are kept.
+
 ## 🛠️ Troubleshooting
 
 * **No icon after logging back in:** check `gnome-extensions info clipboard-indicator@tudmotu.com`. `State:` should say `ACTIVE`; if it says `DISABLED`, run `gnome-extensions enable clipboard-indicator@tudmotu.com`. If extensions are off globally, turn them on with `gsettings set org.gnome.shell disable-user-extensions false`.
 * **"Could not find a Clipboard Indicator release":** your GNOME version has no build. Download the zip for your version from https://extensions.gnome.org/extension/779/clipboard-indicator/ and run `gnome-extensions install --force <file>.zip`.
-* **Uninstall:** `gnome-extensions uninstall clipboard-indicator@tudmotu.com`
+
+## 🗑️ Uninstall
+
+```bash
+gnome-extensions uninstall clipboard-indicator@tudmotu.com
+```

@@ -1,5 +1,7 @@
 # 🌐 Browser preview
 
+[← Neovim](../README.md) · [Shortcuts](./shortcuts.md) · [Troubleshooting](./troubleshooting.md)
+
 `Space` → `c` → `p` previews the current file in a browser.
 
 **Stopping the preview:** any of these works:

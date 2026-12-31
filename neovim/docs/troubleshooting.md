@@ -1,5 +1,7 @@
 # 🛠️ Troubleshooting
 
+[← Neovim](../README.md) · [Shortcuts](./shortcuts.md) · [Browser preview](./browser-preview.md)
+
 ## Common problems
 
 * **A shortcut does nothing:** your terminal or desktop may be catching it. In Neovim, enter insert mode, press `Ctrl + V`, then the shortcut: if nothing appears, the key never reaches Neovim. Over SSH, keys are handled by the terminal on your laptop, so install the [`ghostty/`](../../ghostty) config there and restart Ghostty completely (`pkill ghostty`).
@@ -14,9 +16,10 @@
 
 ## Updating
 
-* **Plugins:** run `:Lazy sync` in Neovim.
+* **Everything at once:** `./install.sh --update` in box-init. It checks for config changes, a new Neovim release and plugin updates, and re-runs the setup only when something changed (`--force` re-runs it anyway).
+* **Plugins only:** `:Lazy sync` in Neovim.
 * **Pyright, Ruff and other tools:** open `:Mason` and press `U`.
-* **This config:** `git pull` in the repo, then `./setup.sh` again.
+* **Old config backups:** every setup run keeps one (`~/.config/nvim.bak.<date>`); remove old ones with `rm -rf ~/.config/nvim.bak.*`.
 
 ## Uninstalling
 

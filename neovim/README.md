@@ -1,25 +1,59 @@
-# ⚡ Neovim IDE Setup (PyCharm Replacement for Python & Django)
+# ⚡ neovim
 
-A portable **Neovim** setup built on **LazyVim** with the **Monokai Pro** theme, for large Python/Django projects on Linux machines and remote servers, **without `sudo`**. It uses the same shortcuts as PyCharm.
+**A PyCharm replacement for Python and Django, in the terminal.** A portable Neovim IDE built on LazyVim with the Monokai Pro theme and PyCharm's own shortcuts, for large projects on laptops and remote servers alike.
+
+| | |
+| :--- | :--- |
+| **Where** | 💻🖥️ laptop & server (best on the server where your code lives, used from Ghostty on your laptop) |
+| **Needs sudo** | No |
+| **Installs to** | `~/.local/nvim/`, `~/.local/bin/{nvim,rg,fd,tree-sitter}`, `~/.config/nvim/`, plugins and tools in `~/.local/share/nvim/` |
+| **Requires** | `git`, `curl`, `python3` and `python3-venv` (for Pyright, Ruff and debugpy) |
+
+---
 
 ## ✨ Features
-* **PyCharm keymap:** PyCharm's "Default for GNOME" shortcuts.
-* **Python & Django:** Pyright for navigation, Ruff for linting and formatting, a ready-made Django debug profile.
-* **Fast search:** ripgrep and fd, including Git-ignored folders but never caches or virtualenvs.
-* **Git review:** side-by-side diffs and file history with Diffview; the status bar shows the class › function the cursor is in.
-* **Autosave:** like PyCharm; `Ctrl + S` formats and saves.
-* **Browser preview:** live preview of Markdown and HTML files, also over SSH.
-* **Rootless install:** everything goes into your home directory.
+
+| Feature | Details |
+| :--- | :--- |
+| **PyCharm keymap** | PyCharm's "Default for GNOME" shortcuts: `Ctrl + B`, `Ctrl + Shift + N`, `Shift + F6`, `Alt + Enter`, `Shift + F9`… ([every shortcut](./docs/shortcuts.md)) |
+| **Python & Django** | Pyright for go-to-definition, usages and call hierarchy; Ruff for linting and formatting; a ready-made **Django: Runserver** debug profile |
+| **Fast search** | ripgrep and fd; finds files in Git-ignored folders too, but never in caches, virtualenvs or build output. Exact-text search by default, so `search_orders(` just works |
+| **Git review** | Side-by-side diffs and file history with Diffview, refreshed automatically when files change outside Neovim (for example by an AI tool); the status bar shows the class › function you're in |
+| **File tree** | Changed files in yellow, new files in green; `/` searches the tree by name and jumps to the best match |
+| **Autosave** | Like PyCharm: files save 1 second after you stop typing; `Ctrl + S` formats and saves |
+| **Browser preview** | Live Markdown and HTML preview, also over SSH through a tunnel ([how](./docs/browser-preview.md)) |
+| **Clipboard over SSH** | Copies from Neovim on the server land in your laptop's clipboard (OSC 52) |
+| **Debugger** | Breakpoints, stepping and expression evaluation with debugpy, on PyCharm's F-keys |
+| **Fast** | Starts in under 200 ms; no Python provider, lazily loaded plugins |
 
 ## 🚀 Installation
 
 ```bash
-./setup.sh
+./install.sh            # answer y to [neovim]
+# or directly:
+./neovim/setup.sh
 ```
 
-Any existing `~/.config/nvim` is backed up first. On the first start of `nvim`, Mason installs Pyright, Ruff and debugpy (needs `python3` and `python3-venv`).
+What setup does:
+1. Installs the latest official Neovim into `~/.local/nvim` (skipped when you already have the latest release). It's unpacked next to the old version and swapped in only after it runs, so a failed download never breaks Neovim.
+2. Installs `ripgrep`, `fd` and the `tree-sitter` CLI into `~/.local/bin` if they're missing.
+3. Backs up your existing `~/.config/nvim` (as `nvim.bak.<date>`) and deploys this config.
+4. Installs and updates every plugin, rebuilds the Treesitter parsers, and installs Pyright, Ruff, debugpy and hadolint via Mason.
 
-For all shortcuts to work, use **Ghostty** with the [`ghostty/`](../ghostty) config on the machine you type on.
+For every shortcut to work, use **Ghostty** with the [ghostty](../ghostty) module on the machine you type on.
+
+## 🔄 Updating
+
+`./install.sh --update` re-runs this module when any of these is true:
+* the config changed in box-init,
+* a new Neovim release is out, or
+* any plugin has new commits.
+
+It reports why, for example `plugin updates for 3`.
+
+Inside Neovim you can also update by hand: `:Lazy sync` for plugins, `:Mason` then `U` for Pyright, Ruff and the other tools.
+
+> Each run of `setup.sh` keeps a backup of `~/.config/nvim`. Delete old ones from time to time: `rm -rf ~/.config/nvim.bak.*`
 
 ## ⌨️ Most used shortcuts
 
@@ -51,4 +85,4 @@ Text search matches exactly what you type, so `search_orders(` works; `Alt + R` 
 
 * [**Shortcuts**](./docs/shortcuts.md): every shortcut, grouped by task.
 * [**Browser preview**](./docs/browser-preview.md): Markdown/HTML preview and the SSH tunnel.
-* [**Troubleshooting**](./docs/troubleshooting.md): fixes, updating and uninstalling.
+* [**Troubleshooting**](./docs/troubleshooting.md): fixes for common problems, and uninstalling.

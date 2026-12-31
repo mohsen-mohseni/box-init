@@ -1,21 +1,15 @@
-# 🖥️ GNOME desktop extensions
+# 🖥️ desktop-gnome
 
-**💻 Laptop only** (it needs a GNOME desktop session). Makes GNOME more modern and productive without replacing it: a set of GNOME extensions, installed for your user only (`~/.local/share/gnome-shell/extensions`) from the official GNOME Extensions API, with no `sudo`. Each one is optional, and the settings are chosen to stay light on the CPU and GPU.
+**A more modern, more productive GNOME, without replacing it.** Six optional extensions, each one asked separately, with settings chosen to stay light on the CPU and GPU.
 
-## ⚙️ Installation
-```bash
-./setup.sh                      # asks about each extension (y/N)
-./setup.sh --laptop             # the same, asking only about extensions for a laptop
-./setup.sh --all                # installs all of them without asking
-./setup.sh --only vitals,blur   # installs just these, without asking
-./setup.sh --list               # shows every extension: key, where it belongs, description
-```
-`./install.sh` (and `./install.sh --laptop`) asks about each extension directly, then installs only the ones you picked. Every extension is labeled with where it belongs; all of them are **💻 laptop only**, because GNOME extensions need a desktop session, so `./install.sh --server` doesn't ask about them.
-Then **log out and log back in once**: on Wayland, GNOME only picks up new extensions at login.
+| | |
+| :--- | :--- |
+| **Where** | 💻 laptop only (GNOME extensions need a desktop session) |
+| **Needs sudo** | No |
+| **Installs to** | `~/.local/share/gnome-shell/extensions/<uuid>/`, plus GNOME settings via `gsettings` |
+| **Source** | The official GNOME Extensions website ([extensions.gnome.org](https://extensions.gnome.org)) |
 
-* Extensions already installed are **checked for a new version** without asking, and only downloaded again when one is out; you're only asked about the ones you don't have yet. Run `./setup.sh` again any time to add one you skipped.
-* `./install.sh --update` updates only the extensions installed on that laptop and never asks.
-* box-init's settings (listed below) are applied again on every update. Other settings you change yourself are kept.
+---
 
 ## ✨ Extensions
 
@@ -72,11 +66,50 @@ Rounded corners on every window, including apps that draw square ones, so everyt
 * Its defaults are already light, so box-init keeps them: maximized and fullscreen windows aren't processed, and GNOME's own apps, which are already rounded, are skipped.
 * More options: `gnome-extensions prefs rounded-window-corners@fxgn`
 
+## ⚙️ Installation
+
+The easiest way is through `install.sh`, which asks about each extension directly:
+
+```bash
+./install.sh --laptop       # asks y/N for every extension
+./install.sh --laptop -y    # installs all six without asking
+```
+
+Or run this module's setup yourself:
+
+| Command | What it does |
+| :--- | :--- |
+| `./desktop-gnome/setup.sh` | Asks about each extension you don't have yet |
+| `./desktop-gnome/setup.sh --laptop` / `--server` | The same, asking only about extensions for that kind of machine (all six are laptop-only, so `--server` asks about none) |
+| `./desktop-gnome/setup.sh --all` | Installs all of them without asking |
+| `./desktop-gnome/setup.sh --only vitals,blur` | Installs just these, without asking |
+| `./desktop-gnome/setup.sh --list` | Lists every extension: key, where it belongs, description |
+
+Keys for `--only`: `aatws`, `vitals`, `searchlight`, `gsconnect`, `blur`, `rounded`.
+
+Then **log out and log back in once**: on Wayland, GNOME only picks up new extensions at login.
+
+## 🔄 Updating
+
+* **Installed extensions are checked, not re-downloaded blindly.** Each is compared with the version on extensions.gnome.org and downloaded again only when a newer one is out (`✅ Blur my Shell is up to date (version 81)`).
+* **`./install.sh --update`** does this for the extensions installed on that laptop, without any questions. It never adds extensions you skipped.
+* **Adding one later:** run `./desktop-gnome/setup.sh` again any time to add an extension you skipped.
+* **Settings:** box-init's settings (listed below) are applied again on every update. Other settings you change yourself are kept.
+
 ## 🛠️ Troubleshooting
 
 * **An extension doesn't show up after installing:** log out and back in. Then check `gnome-extensions info <uuid> | grep State`; it should say `ACTIVE`. If it says `INACTIVE`, run `gnome-extensions enable <uuid>`.
 * **Something feels slow or glitchy:** turn extensions off one by one in the **Extensions** app (or `gnome-extensions disable <uuid>`) to find which one. Blur my Shell and Rounded Window Corners are the ones that touch graphics.
-* **Remove one:** `gnome-extensions uninstall <uuid>`. The UUIDs are: `advanced-alt-tab@G-dH.github.com`, `Vitals@CoreCoding.com`, `search-light@icedman.github.com`, `gsconnect@andyholmes.github.io`, `blur-my-shell@aunetx`, `rounded-window-corners@fxgn`.
 
-## 🎞️ Optional terminal animations
-If the `pipes-sh` and `cava` packages are installed (see the prerequisites in the root README), the `/usr/games/pipes` (or `pipe`) and `cava` commands are available.
+## 🗑️ Uninstall
+
+Remove one extension with `gnome-extensions uninstall <uuid>`:
+
+| Extension | UUID |
+| :--- | :--- |
+| Advanced Alt-Tab | `advanced-alt-tab@G-dH.github.com` |
+| Vitals | `Vitals@CoreCoding.com` |
+| Search Light | `search-light@icedman.github.com` |
+| GSConnect | `gsconnect@andyholmes.github.io` |
+| Blur my Shell | `blur-my-shell@aunetx` |
+| Rounded Window Corners | `rounded-window-corners@fxgn` |
