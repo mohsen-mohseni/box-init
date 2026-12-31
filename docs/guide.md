@@ -166,6 +166,7 @@ Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a 
 | desktop-gnome, clipboard | `~/.local/share/gnome-shell/extensions/<uuid>/`, GNOME settings (`gsettings`) |
 | shot | `~/.local/bin/shot`, `~/.config/shot/host` |
 | lazydocker | `~/.local/bin/lazydocker` |
+| vim, ghostty, neovim | `~/.local/state/box-init/*.sha` (fingerprints of the deployed configs, to back up only configs you edited) and `neovim-setup.log` |
 
 Each module's README has an **Uninstall** section.
 
