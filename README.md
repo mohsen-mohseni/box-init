@@ -108,6 +108,7 @@ The same check runs when you answer **y** to a module that's already set up in `
 | `./install.sh --laptop` / `--server` | Ask only about the modules for that kind of machine and set up the ones you pick |
 | `./install.sh` | Ask about every module |
 | `./install.sh --update` | Pull, then update the modules on this machine that need it |
+| `./install.sh --update --laptop` / `--server` | Pull, then update only the modules for that kind of machine (skips the others, even if set up) |
 | `./install.sh --update --force` | Pull, then re-run every module set up on this machine, even if up to date |
 | `./install.sh --update neovim ghostty` | Pull, then check and update only these modules |
 | `./<module>/setup.sh` | Set up or update one module by hand (for example `./neovim/setup.sh`) |

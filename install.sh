@@ -40,6 +40,7 @@ Usage:
   ./install.sh --update            Pull the latest box-init, then re-run the setup of every
                                    module set up on this machine that needs it (no questions)
   ./install.sh --update neovim ... Pull, then re-run only these modules
+  ./install.sh --update --laptop   Pull, then update only the modules for a laptop (or --server)
                                    (--update checks first and only re-runs modules whose
                                    box-init files or upstream versions changed)
   --force                          With --update or a module prompt: re-run even if up to date
@@ -255,10 +256,23 @@ update() {
         fi
     fi
 
-    local selected=()
-    if [[ $# -gt 0 ]]; then
-        local mod
-        for mod in "$@"; do
+    # Arguments: module names, and/or --laptop / --server (only modules for that machine)
+    local only="" names=() arg
+    for arg in "$@"; do
+        case "$arg" in
+            --laptop | --server) only="${arg#--}" ;;
+            -*)
+                echo "❌ Unknown option for --update: $arg"
+                usage
+                exit 1
+                ;;
+            *) names+=("$arg") ;;
+        esac
+    done
+
+    local selected=() not_fit=() mod
+    if [[ ${#names[@]} -gt 0 ]]; then
+        for mod in "${names[@]}"; do
             if [[ ! -f "$BASE_DIR/$mod/setup.sh" ]]; then
                 echo "❌ Unknown module: $mod (modules: ${MODULES[*]})"
                 exit 1
@@ -266,12 +280,26 @@ update() {
             selected+=("$mod")
         done
     else
-        local mod
         for mod in "${MODULES[@]}"; do
-            if is_installed "$mod"; then
-                selected+=("$mod")
-            fi
+            is_installed "$mod" && selected+=("$mod")
         done
+    fi
+    if [[ -n "$only" ]]; then
+        local keep=() entry where
+        for mod in "${selected[@]}"; do
+            for entry in "${CATALOG[@]}"; do
+                [[ "${entry%%|*}" == "$mod" ]] || continue
+                where="${entry#*|}"
+                where="${where%%|*}"
+                if [[ "$where" == "both" || "$where" == "$only" ]]; then
+                    keep+=("$mod")
+                else
+                    not_fit+=("$mod")
+                fi
+            done
+        done
+        selected=("${keep[@]+"${keep[@]}"}")
+        [[ ${#not_fit[@]} -gt 0 ]] && echo "⏭️  Not for a $only, not updated: ${not_fit[*]}"
     fi
 
     if [[ ${#selected[@]} -eq 0 ]]; then
