@@ -102,7 +102,7 @@ update() {
         before="$(git -C "$BASE_DIR" rev-parse HEAD)"
         # Pull from the branch's upstream if it has one; otherwise from the same
         # branch on origin (no need for `git branch --set-upstream-to`)
-        local pull_args=()
+        local remote="" rbranch=""
         if ! git -C "$BASE_DIR" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
             local branch
             branch="$(git -C "$BASE_DIR" branch --show-current)"
@@ -114,10 +114,22 @@ update() {
                 echo "❌ box-init has no 'origin' remote to pull from."
                 exit 1
             fi
-            pull_args=(origin "$branch")
+            remote="origin"
+            rbranch="$branch"
         fi
-        if ! git -C "$BASE_DIR" pull --ff-only "${pull_args[@]}"; then
-            echo "❌ git pull failed (local changes or a diverged branch?). Fix it, then run again."
+        # Fetch first: a network problem only means no new box-init version, so
+        # continue with the local copy (configs are still applied). A real
+        # conflict (local changes, diverged branch) stops, to avoid surprises.
+        local fetch_args=() merge_ref='@{u}'
+        if [[ -n "$remote" ]]; then
+            fetch_args=("$remote" "$rbranch")
+            merge_ref="FETCH_HEAD"
+        fi
+        if ! git -C "$BASE_DIR" fetch --quiet "${fetch_args[@]}"; then
+            echo "⚠️  Couldn't reach the box-init repository (offline?); updating with the local copy."
+        elif ! git -C "$BASE_DIR" merge --ff-only --quiet "$merge_ref"; then
+            echo "❌ Couldn't fast-forward box-init (local changes or a diverged branch). Fix it, then run again."
+            echo "   See what's different with: git -C \"$BASE_DIR\" status"
             exit 1
         fi
         after="$(git -C "$BASE_DIR" rev-parse HEAD)"
