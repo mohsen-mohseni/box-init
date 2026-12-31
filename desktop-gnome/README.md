@@ -13,7 +13,7 @@
 `./install.sh` (and `./install.sh --laptop`) asks about each extension directly, then installs only the ones you picked. Every extension is labeled with where it belongs; all of them are **💻 laptop only**, because GNOME extensions need a desktop session, so `./install.sh --server` doesn't ask about them.
 Then **log out and log back in once**: on Wayland, GNOME only picks up new extensions at login.
 
-* Extensions already installed are **updated without asking**; you're only asked about the ones you don't have yet. Run `./setup.sh` again any time to add one you skipped.
+* Extensions already installed are **checked for a new version** without asking, and only downloaded again when one is out; you're only asked about the ones you don't have yet. Run `./setup.sh` again any time to add one you skipped.
 * `./install.sh --update` updates only the extensions installed on that laptop and never asks.
 * box-init's settings (listed below) are applied again on every update. Other settings you change yourself are kept.
 

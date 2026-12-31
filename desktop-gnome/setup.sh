@@ -11,6 +11,7 @@ set -euo pipefail
 #   ./setup.sh --all           install all of them without asking
 #   ./setup.sh --only a,b      install these (keys from --list) without asking
 #   ./setup.sh --list          print key|where|name|description of every extension
+#   ./setup.sh --list-ids      the same with the extensions.gnome.org id and UUID
 #
 # install.sh asks about each extension itself and then runs --only.
 # `./install.sh --update` runs this with BOX_INIT_UPDATE=1: it only updates the
@@ -37,6 +38,10 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --laptop | --server) FOR="${1#--}" ;;
+        --list-ids)
+            printf '%s\n' "${EXTENSIONS[@]}"
+            exit 0
+            ;;
         --list)
             for entry in "${EXTENSIONS[@]}"; do
                 IFS='|' read -r key where id uuid name desc <<<"$entry"
@@ -76,16 +81,24 @@ COMPILED="$(mktemp -d)"
 trap 'rm -rf "$TMP_ZIP" "$COMPILED"' EXIT
 
 
-# install_extension <id> <uuid> <name>
+# install_extension <id> <uuid> <name>: install, or update if a newer version
+# is out (an installed extension with the latest version is left as it is)
 install_extension() {
-    local id="$1" uuid="$2" name="$3" info path
-    echo "==> Downloading $name for GNOME $SHELL_VER..."
+    local id="$1" uuid="$2" name="$3" info path latest installed
     info=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${id}&shell_version=${SHELL_VER}") || return 1
     path=$(echo "$info" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4)
     if [[ -z "$path" ]]; then
         echo "❌ No $name release for GNOME $SHELL_VER."
         return 1
     fi
+    latest=$(echo "$info" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+    installed=$(grep -oE '"version":\s*[0-9]+' "$EXT_DIR/$uuid/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
+    if [[ -n "$latest" && "$latest" == "$installed" ]]; then
+        echo "✅ $name is up to date (version $installed)."
+        enable_extension "$uuid"
+        return 0
+    fi
+    echo "==> Downloading $name ${installed:+$installed → }version ${latest:-latest} for GNOME $SHELL_VER..."
     curl -fsSL "https://extensions.gnome.org${path}" -o "$TMP_ZIP" || return 1
     gnome-extensions install --force "$TMP_ZIP" || return 1
     enable_extension "$uuid"
@@ -198,7 +211,7 @@ for entry in "${EXTENSIONS[@]}"; do
         action="install"
     fi
     echo ""
-    [[ "$action" == "update" ]] && echo "🔄 Updating $name..." || echo "📦 Installing $name..."
+    [[ "$action" == "update" ]] && echo "🔍 Checking $name for updates..." || echo "📦 Installing $name..."
     if install_extension "$id" "$uuid" "$name"; then
         configure "$key" "$uuid"
         installed+=("$name")

@@ -84,15 +84,32 @@ cd ~/.box-init
 
 One command per machine, no questions:
 1. Pulls the latest box-init (`git pull`).
-2. Re-runs the setup of every module already set up on that machine. It finds them by what their setup created, so modules you set up by running their own `setup.sh` count too.
-3. Prints what it updated. Then restart Neovim, Ghostty or your shell to use the changes.
+2. Finds the modules set up on that machine (by what their setup created, so modules you set up by running their own `setup.sh` count too).
+3. **Checks each one** and re-runs only the modules that need it:
+   * box-init's files for the module changed (docs don't count), or
+   * a new upstream version is out: Neovim, Neovim plugins, ble.sh, lazydocker, or the GNOME extensions you have installed.
+4. Prints what it updated and what was already up to date. Then restart Neovim, Ghostty or your shell to use the changes.
+
+```
+==> Checking for updates: bash ble-sh neovim
+   ✅ bash           up to date
+   ⬆️  ble-sh         new version: ble-0.4.0-devel3-1.tar.xz → ble-0.4.0-devel3-2.tar.xz
+   ⬆️  neovim         box-init's files for it changed; plugin updates for 3
+```
+
+The same check runs when you answer **y** to a module that's already set up in `./install.sh`: if nothing changed it says *up to date, nothing to do*; otherwise it says why and updates it. GNOME extensions are checked one by one too, so only the ones with a new version are downloaded again.
+
+* What was installed is recorded in `~/.local/state/box-init/` after each successful setup. The first `--update` after this feature runs every module once, to create those records.
+* Add `--force` to re-run modules even when they're up to date: `./install.sh --update --force`.
+* Offline, the version check can't run: those modules are skipped with a warning, unless their files changed.
 
 | Command | What it does |
 | :--- | :--- |
 | `./install.sh --laptop` / `--server` | Ask only about the modules for that kind of machine and set up the ones you pick |
 | `./install.sh` | Ask about every module |
-| `./install.sh --update` | Pull, then update every module set up on this machine |
-| `./install.sh --update neovim ghostty` | Pull, then update only these modules |
+| `./install.sh --update` | Pull, then update the modules on this machine that need it |
+| `./install.sh --update --force` | Pull, then re-run every module set up on this machine, even if up to date |
+| `./install.sh --update neovim ghostty` | Pull, then check and update only these modules |
 | `./<module>/setup.sh` | Set up or update one module by hand (for example `./neovim/setup.sh`) |
 | `./install.sh --help` | Show these options |
 

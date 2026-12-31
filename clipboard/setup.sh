@@ -31,9 +31,16 @@ if [[ -z "$DOWNLOAD_PATH" || -z "$UUID" ]]; then
     exit 1
 fi
 
-echo "==> Downloading and installing $UUID (Rootless)..."
-curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
-gnome-extensions install --force "$TMP_ZIP"
+# Only download when it's missing or a newer version is out
+LATEST=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+INSTALLED=$(grep -oE '"version":\s*[0-9]+' "$HOME/.local/share/gnome-shell/extensions/$UUID/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
+if [[ -n "$LATEST" && "$LATEST" == "$INSTALLED" ]]; then
+    echo "✅ Clipboard Indicator is up to date (version $INSTALLED); applying settings."
+else
+    echo "==> Downloading and installing $UUID ${INSTALLED:+$INSTALLED → }version ${LATEST:-latest} (Rootless)..."
+    curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
+    gnome-extensions install --force "$TMP_ZIP"
+fi
 
 # Enable it. On Wayland, GNOME only sees a newly installed extension after the
 # next login, so `gnome-extensions enable` fails; then add it to the list of

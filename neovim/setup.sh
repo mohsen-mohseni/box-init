@@ -38,23 +38,30 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 # 1. Install Neovim binary (Rootless)
-echo "==> Installing latest official Neovim binary into $NVIM_INSTALL_DIR..."
-NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
-curl -fsSL "$NVIM_URL" -o "$TMP_DIR/nvim.tar.gz"
-# Unpack next to the old install and check it runs before swapping, so an
-# interrupted or failed download never leaves a broken Neovim behind.
-NVIM_NEW_DIR="$NVIM_INSTALL_DIR.new"
-rm -rf "$NVIM_NEW_DIR"
-mkdir -p "$NVIM_NEW_DIR"
-tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_NEW_DIR" --strip-components=1
-if ! "$NVIM_NEW_DIR/bin/nvim" --version >/dev/null 2>&1; then
+# Skip the download when the installed Neovim is already the latest release
+NVIM_LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/neovim/neovim/releases/latest 2>/dev/null | sed -E 's#.*/tag/##; t; d' || true)
+NVIM_INSTALLED=$("$NVIM_INSTALL_DIR/bin/nvim" --version 2>/dev/null | head -n 1 | awk '{print $2}' || true)
+if [[ -n "$NVIM_LATEST" && "$NVIM_LATEST" == "$NVIM_INSTALLED" ]]; then
+    echo "==> Neovim $NVIM_INSTALLED is the latest release; keeping it."
+else
+    echo "==> Installing latest official Neovim binary into $NVIM_INSTALL_DIR..."
+    NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
+    curl -fsSL "$NVIM_URL" -o "$TMP_DIR/nvim.tar.gz"
+    # Unpack next to the old install and check it runs before swapping, so an
+    # interrupted or failed download never leaves a broken Neovim behind.
+    NVIM_NEW_DIR="$NVIM_INSTALL_DIR.new"
     rm -rf "$NVIM_NEW_DIR"
-    echo "❌ The downloaded Neovim doesn't run; the installed one was kept."
-    exit 1
+    mkdir -p "$NVIM_NEW_DIR"
+    tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_NEW_DIR" --strip-components=1
+    if ! "$NVIM_NEW_DIR/bin/nvim" --version >/dev/null 2>&1; then
+        rm -rf "$NVIM_NEW_DIR"
+        echo "❌ The downloaded Neovim doesn't run; the installed one was kept."
+        exit 1
+    fi
+    rm -rf "$NVIM_INSTALL_DIR"
+    mv "$NVIM_NEW_DIR" "$NVIM_INSTALL_DIR"
+    ln -sf "$NVIM_INSTALL_DIR/bin/nvim" "$BIN_DIR/nvim"
 fi
-rm -rf "$NVIM_INSTALL_DIR"
-mv "$NVIM_NEW_DIR" "$NVIM_INSTALL_DIR"
-ln -sf "$NVIM_INSTALL_DIR/bin/nvim" "$BIN_DIR/nvim"
 
 # Find a release asset URL on GitHub: try the API first, then fall back to the
 # "latest" redirect (works when the API rate limit is hit).
