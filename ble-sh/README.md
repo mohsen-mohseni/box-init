@@ -32,7 +32,7 @@ Then set up the [bash](../bash) module too (if you haven't): it's what loads ble
 
 ## 🔄 Updating
 
-`./install.sh --update` checks GitHub for a new ble.sh release and re-installs only when there is one (or when this module's files change in box-init).
+`./install.sh --update` applies the `~/.blerc` setting again every time, and downloads ble.sh only when the latest release differs from the installed one (remembered in `~/.local/share/blesh/.box-init-release`). Offline, the installed one is kept. `--force` downloads it again anyway.
 
 ## 🛠️ Troubleshooting
 

@@ -3,7 +3,7 @@ set -euo pipefail
 
 # lazydocker: a terminal dashboard for Docker (containers, logs, stats,
 # compose). Installs the official binary from GitHub Releases into
-# ~/.local/bin (no sudo). Re-running updates it to the latest release.
+# ~/.local/bin (no sudo). Re-running downloads only when a new release is out.
 
 LOCAL_BIN="$HOME/.local/bin"
 
@@ -15,16 +15,20 @@ case "$(uname -m)" in
 esac
 
 echo "==> Looking up the latest lazydocker release..."
-TAG=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazydocker/releases/latest \
-    | grep -oE '"tag_name":\s*"[^"]+"' | cut -d'"' -f4)
-if [[ -z "$TAG" ]]; then
-    echo "❌ Could not find the latest lazydocker release (GitHub API unreachable?)."
-    exit 1
-fi
+# The "latest" redirect needs no GitHub API (and has no rate limit)
+TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/jesseduffield/lazydocker/releases/latest 2>/dev/null \
+    | sed -E 's#.*/tag/##; t; d' || true)
 VERSION="${TAG#v}"
 
-if command -v lazydocker >/dev/null 2>&1 && lazydocker --version 2>/dev/null | grep -q "Version: $VERSION"; then
-    echo "ℹ️  lazydocker $VERSION is already installed."
+if [[ -z "$TAG" ]]; then
+    if [[ -x "$LOCAL_BIN/lazydocker" ]]; then
+        echo "⚠️  Couldn't check for a new lazydocker release (offline?); keeping the installed one."
+    else
+        echo "❌ Could not find the latest lazydocker release (GitHub unreachable?)."
+        exit 1
+    fi
+elif [[ "${BOX_INIT_FORCE:-0}" != "1" ]] && "$LOCAL_BIN/lazydocker" --version 2>/dev/null | grep -q "Version: $VERSION"; then
+    echo "✅ lazydocker $VERSION is up to date; no download needed."
 else
     TMP_DIR="$(mktemp -d)"
     trap 'rm -rf "$TMP_DIR"' EXIT

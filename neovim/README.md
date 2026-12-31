@@ -44,12 +44,12 @@ For every shortcut to work, use **Ghostty** with the [ghostty](../ghostty) modul
 
 ## 🔄 Updating
 
-`./install.sh --update` re-runs this module when any of these is true:
-* the config changed in box-init,
-* a new Neovim release is out, or
-* any plugin has new commits.
+`./install.sh --update` runs this setup again. The config is always deployed again; downloads are checked first:
+* **Neovim** is downloaded only when a newer release than yours is out (`✅ Neovim v0.13.0 is the latest release; no download needed.`).
+* **Plugins and Treesitter parsers:** only the ones with new commits are fetched.
+* **Mason tools** that are already installed are skipped.
 
-It reports why, for example `plugin updates for 3`.
+Offline, your installed Neovim is kept and the config is still deployed. `--force` downloads Neovim again anyway.
 
 Inside Neovim you can also update by hand: `:Lazy sync` for plugins, `:Mason` then `U` for Pyright, Ruff and the other tools.
 

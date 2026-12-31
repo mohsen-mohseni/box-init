@@ -95,7 +95,7 @@ Restart Ghostty completely after installing (close every window, or `pkill ghost
 
 ## 🔄 Updating
 
-`./install.sh --update` re-runs this module whenever `config.ghostty` changes in box-init. Reload the config in a running Ghostty with `Ctrl + Shift + ,`. The Ghostty app itself is updated by however you installed it (Flatpak, package manager).
+`./install.sh --update` places `config.ghostty` again every time (the current config is backed up first). Reload the config in a running Ghostty with `Ctrl + Shift + ,`. The Ghostty app itself is updated by however you installed it (Flatpak, package manager).
 
 ## 🗑️ Uninstall
 

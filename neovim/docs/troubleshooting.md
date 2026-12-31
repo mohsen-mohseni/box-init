@@ -16,7 +16,7 @@
 
 ## Updating
 
-* **Everything at once:** `./install.sh --update` in box-init. It checks for config changes, a new Neovim release and plugin updates, and re-runs the setup only when something changed (`--force` re-runs it anyway).
+* **Everything at once:** `./install.sh --update` in box-init. It deploys the config again, downloads Neovim only when a newer release is out, and updates the plugins that have new commits.
 * **Plugins only:** `:Lazy sync` in Neovim.
 * **Pyright, Ruff and other tools:** open `:Mason` and press `U`.
 * **Old config backups:** every setup run keeps one (`~/.config/nvim.bak.<date>`); remove old ones with `rm -rf ~/.config/nvim.bak.*`.

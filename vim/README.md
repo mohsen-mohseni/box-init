@@ -42,7 +42,7 @@ An existing `~/.vimrc` is backed up first as `~/.vimrc.bak.<date>`.
 
 ## 🔄 Updating
 
-`./install.sh --update` re-runs this module whenever `vimrc` or the theme changes in box-init.
+`./install.sh --update` copies `vimrc` and the theme again every time (your current `~/.vimrc` is backed up first). Nothing is downloaded.
 
 ## 🗑️ Uninstall
 

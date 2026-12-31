@@ -21,23 +21,26 @@ SHELL_VER=$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)
 TMP_ZIP="$(mktemp --suffix=.zip)"
 trap 'rm -f "$TMP_ZIP"' EXIT
 
-echo "==> Querying official GNOME Extensions API for GNOME $SHELL_VER..."
-INFO_JSON=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${EXT_ID}&shell_version=${SHELL_VER}")
-DOWNLOAD_PATH=$(echo "$INFO_JSON" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4)
-UUID=$(echo "$INFO_JSON" | grep -oE '"uuid":\s*"[^"]+"' | cut -d'"' -f4)
+UUID="clipboard-indicator@tudmotu.com"
+EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 
-if [[ -z "$DOWNLOAD_PATH" || -z "$UUID" ]]; then
-    echo "❌ Could not find a Clipboard Indicator release for GNOME $SHELL_VER."
-    exit 1
-fi
-
-# Only download when it's missing or a newer version is out
+echo "==> Checking the official GNOME Extensions website for GNOME $SHELL_VER..."
+INFO_JSON=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${EXT_ID}&shell_version=${SHELL_VER}" 2>/dev/null || true)
+DOWNLOAD_PATH=$(echo "$INFO_JSON" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4 || true)
 LATEST=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
-INSTALLED=$(grep -oE '"version":\s*[0-9]+' "$HOME/.local/share/gnome-shell/extensions/$UUID/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
-if [[ -n "$LATEST" && "$LATEST" == "$INSTALLED" ]]; then
-    echo "✅ Clipboard Indicator is up to date (version $INSTALLED); applying settings."
+INSTALLED=$(python3 -I -c 'import sys,json; print(json.load(open(sys.argv[1])).get("version",""))' "$EXT_DIR/metadata.json" 2>/dev/null || true)
+
+if [[ -z "$DOWNLOAD_PATH" ]]; then
+    if [[ -d "$EXT_DIR" ]]; then
+        echo "⚠️  Couldn't check for a new Clipboard Indicator version (offline?); keeping the installed one."
+    else
+        echo "❌ Could not find a Clipboard Indicator release for GNOME $SHELL_VER (offline, or no build for this GNOME)."
+        exit 1
+    fi
+elif [[ -n "$LATEST" && "$LATEST" == "$INSTALLED" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
+    echo "✅ Clipboard Indicator is up to date (version $INSTALLED); no download needed."
 else
-    echo "==> Downloading and installing $UUID ${INSTALLED:+$INSTALLED → }version ${LATEST:-latest} (Rootless)..."
+    echo "==> Downloading Clipboard Indicator ${INSTALLED:+$INSTALLED → }version ${LATEST:-latest}..."
     curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
     gnome-extensions install --force "$TMP_ZIP"
 fi
@@ -58,8 +61,7 @@ print(str(items))
     gsettings set org.gnome.shell enabled-extensions "$UPDATED"
 fi
 
-# Settings
-EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
+# Settings (applied on every run)
 SCHEMA="org.gnome.shell.extensions.clipboard-indicator"
 set_opt() { gsettings --schemadir "$EXT_DIR/schemas" set "$SCHEMA" "$1" "$2"; }
 

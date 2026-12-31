@@ -85,16 +85,21 @@ trap 'rm -rf "$TMP_ZIP" "$COMPILED"' EXIT
 # is out (an installed extension with the latest version is left as it is)
 install_extension() {
     local id="$1" uuid="$2" name="$3" info path latest installed
-    info=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${id}&shell_version=${SHELL_VER}") || return 1
-    path=$(echo "$info" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4)
+    info=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${id}&shell_version=${SHELL_VER}" 2>/dev/null || true)
+    path=$(echo "$info" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4 || true)
     if [[ -z "$path" ]]; then
-        echo "❌ No $name release for GNOME $SHELL_VER."
+        if [[ -d "$EXT_DIR/$uuid" ]]; then
+            echo "⚠️  Couldn't check for a new $name version (offline?); keeping the installed one."
+            enable_extension "$uuid"
+            return 0
+        fi
+        echo "❌ No $name release for GNOME $SHELL_VER (offline, or no build for this GNOME)."
         return 1
     fi
     latest=$(echo "$info" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
     installed=$(grep -oE '"version":\s*[0-9]+' "$EXT_DIR/$uuid/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
-    if [[ -n "$latest" && "$latest" == "$installed" ]]; then
-        echo "✅ $name is up to date (version $installed)."
+    if [[ -n "$latest" && "$latest" == "$installed" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
+        echo "✅ $name is up to date (version $installed); no download needed."
         enable_extension "$uuid"
         return 0
     fi

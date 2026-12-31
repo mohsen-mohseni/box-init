@@ -56,7 +56,7 @@ gnome-extensions prefs clipboard-indicator@tudmotu.com
 
 ## 🔄 Updating
 
-`./install.sh --update` checks extensions.gnome.org for a new Clipboard Indicator version and downloads it only when there is one; box-init's settings above are applied again. Settings you change yourself (other than those) are kept.
+`./install.sh --update` applies box-init's settings above again every time, and downloads Clipboard Indicator only when extensions.gnome.org has a newer version than yours. Offline, the installed version is kept and the settings are still applied. Settings you change yourself (other than those) are kept.
 
 ## 🛠️ Troubleshooting
 

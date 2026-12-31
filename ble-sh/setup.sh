@@ -14,22 +14,34 @@ INSTALL_DIR="$HOME/.local/share/blesh"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-DOWNLOAD_URL=$(curl -fsSL https://api.github.com/repos/akinomyoga/ble.sh/releases/latest \
+# Download only when the latest release differs from the installed one (the
+# release file name is remembered in $INSTALL_DIR/.box-init-release)
+MARKER="$INSTALL_DIR/.box-init-release"
+DOWNLOAD_URL=$(curl -fsSL https://api.github.com/repos/akinomyoga/ble.sh/releases/latest 2>/dev/null \
     | grep -oE 'https://github.com/akinomyoga/ble\.sh/releases/download/[^"]+\.tar\.xz' \
-    | head -n 1)
+    | head -n 1 || true)
+LATEST="${DOWNLOAD_URL##*/}"
+INSTALLED="$(cat "$MARKER" 2>/dev/null || true)"
 
 if [[ -z "$DOWNLOAD_URL" ]]; then
-    echo "❌ Error: Could not resolve latest ble.sh release URL from GitHub."
-    exit 1
+    if [[ -f "$INSTALL_DIR/ble.sh" ]]; then
+        echo "⚠️  Couldn't check for a new ble.sh release (offline?); keeping the installed one."
+    else
+        echo "❌ Error: Could not resolve latest ble.sh release URL from GitHub."
+        exit 1
+    fi
+elif [[ -f "$INSTALL_DIR/ble.sh" && "$LATEST" == "$INSTALLED" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
+    echo "✅ ble.sh is up to date ($INSTALLED); no download needed."
+else
+    echo "==> Downloading: $DOWNLOAD_URL${INSTALLED:+ (installed: $INSTALLED)}"
+    curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/blesh.tar.xz"
+
+    echo "==> Extracting to $INSTALL_DIR..."
+    rm -rf "$INSTALL_DIR"
+    mkdir -p "$INSTALL_DIR"
+    tar -xJf "$TMP_DIR/blesh.tar.xz" -C "$INSTALL_DIR" --strip-components=1
+    echo "$LATEST" > "$MARKER"
 fi
-
-echo "==> Downloading: $DOWNLOAD_URL"
-curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/blesh.tar.xz"
-
-echo "==> Extracting to $INSTALL_DIR..."
-rm -rf "$INSTALL_DIR"
-mkdir -p "$INSTALL_DIR"
-tar -xJf "$TMP_DIR/blesh.tar.xz" -C "$INSTALL_DIR" --strip-components=1
 
 BLERC="$HOME/.blerc"
 touch "$BLERC"
@@ -37,5 +49,5 @@ if ! grep -Fq "ble-face auto_complete=" "$BLERC"; then
     echo "ble-face auto_complete=fg=242" >> "$BLERC"
 fi
 
-echo "✅ ble.sh installed cleanly in $INSTALL_DIR (No sudo used)."
+echo "✅ ble.sh is ready in $INSTALL_DIR (no sudo used)."
 echo "ℹ️  Make sure you also run the 'bash' module setup so ~/.bashrc loads it."

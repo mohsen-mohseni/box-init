@@ -16,8 +16,8 @@ box-init is a modular installer for an Ubuntu developer workstation: a fast term
 * **🔓 Rootless.** Everything goes into your home directory (`~/.local`, `~/.config`). It works on servers where you can't use `sudo`.
 * **🧩 Modular and optional.** Nine modules, each asked y/N. Modules with several parts, like the GNOME extensions, ask about each part separately.
 * **💻 / 🖥️ Laptop or server aware.** Every module is labeled *laptop only*, *server only* or *laptop & server*. `--laptop` and `--server` show only what fits the machine.
-* **🔄 Smart updates.** `./install.sh --update` pulls the latest box-init and re-runs only the modules whose files or upstream versions changed: Neovim, its plugins, ble.sh, lazydocker, GNOME extensions.
-* **🛡️ Safe to re-run.** Existing configs are backed up before they're replaced, a failed download never leaves a broken install behind, and nothing runs twice for no reason.
+* **🔄 Smart updates.** `./install.sh --update` pulls the latest box-init and applies every module's config again, but downloads a binary, extension or plugin only when a newer version than the installed one is out. Offline, it keeps what you have and still applies the configs.
+* **🛡️ Safe to re-run.** Existing configs are backed up before they're replaced, a failed download never leaves a broken install behind, and nothing is downloaded twice.
 * **📦 Official sources only.** GitHub Releases, the GNOME Extensions website, and files shipped in this repo. No third-party mirrors, no `curl | sh`.
 
 ---
@@ -112,7 +112,7 @@ Each module is shown with its label and a one-line description, then asked y/N:
 
 ### Running it again
 
-Answering **y** to a module that's already set up doesn't reinstall it blindly. It checks first and prints either `✅ bash is up to date, nothing to do.` or the reason it's updating, for example `⬆️ neovim needs an update: plugin updates for 3`.
+Answering **y** to a module that's already set up is always safe. Its config is applied again, and anything it downloads is first compared with the installed version: `✅ lazydocker 0.25.2 is up to date; no download needed.`
 
 When it's done, open a new terminal (or run `source ~/.bashrc`). Modules that install GNOME extensions need **one log out and log back in**: on Wayland, GNOME only loads new extensions at login.
 
@@ -129,24 +129,34 @@ One command per machine, no questions:
 
 1. **Pulls** the latest box-init (`git pull`; works without an upstream branch set).
 2. **Finds** the modules set up on this machine, by what their setup created, so modules you set up with their own `setup.sh` count too.
-3. **Checks** each one, and re-runs only those that need it:
-   * box-init's files for the module changed (README and doc changes don't count), or
-   * a new upstream version is out: Neovim, Neovim plugins, ble.sh, lazydocker, Clipboard Indicator, or any GNOME extension you have installed.
-4. **Reports** what it updated, what was already current, and what it couldn't check.
+3. **Runs each module's setup again:**
+   * **Configs are always applied**, so a changed setting in box-init always reaches the machine.
+   * **Downloads are checked first:** each binary, extension or plugin is compared with the installed version and downloaded only when they differ.
+   * **Offline,** the installed versions are kept and the configs are still applied.
+4. **Reports** what it updated, and lists any module that failed.
+
+| What's downloaded | How it's checked |
+| :--- | :--- |
+| Neovim | Installed `nvim --version` against the latest GitHub release |
+| Neovim plugins, Treesitter parsers | lazy.nvim and nvim-treesitter fetch only plugins and parsers with new commits |
+| Pyright, Ruff, debugpy, hadolint | Mason skips tools that are already installed |
+| ble.sh | The installed release file name against the latest release |
+| lazydocker | `lazydocker --version` against the latest release |
+| GNOME extensions, Clipboard Indicator | The installed extension version against extensions.gnome.org |
+| ripgrep, fd, tree-sitter CLI | Installed only when missing |
 
 ```
-==> Checking for updates: bash ble-sh vim neovim
-   ✅ bash           up to date
-   ⬆️  ble-sh         new version: ble-0.4.0-devel3-1.tar.xz → ble-0.4.0-devel3-2.tar.xz
-   ✅ vim            up to date
-   ⬆️  neovim         box-init's files for it changed; plugin updates for 3
+   🔄 lazydocker
+==> Looking up the latest lazydocker release...
+✅ lazydocker 0.25.2 is up to date; no download needed.
+
+   🔄 desktop-gnome
+✅ Vitals is up to date (version 86); no download needed.
+==> Downloading Blur my Shell 80 → version 81 for GNOME 50...
 ```
 
-Inside a module, only what changed is downloaded again. For example, Neovim isn't re-downloaded when you already have the latest release, and of your GNOME extensions only the ones with a new version are.
-
-* **Where the records live:** what was installed is recorded in `~/.local/state/box-init/` after each successful setup. The first `--update` on a machine re-runs every module once to create those records.
-* **When a setup fails:** it isn't recorded, so the next `--update` tries it again. The other modules still run, and the failed ones are listed at the end.
-* **Offline:** modules whose files didn't change are skipped with a warning instead of failing.
+* **Download again anyway:** add `--force`, for example `./install.sh --update --force lazydocker`.
+* **When a setup fails:** the other modules still run, and the failed ones are listed at the end.
 * **When the pull fails:** if `git pull` can't fast-forward (local changes or a diverged branch), `--update` stops before running anything.
 
 ---
@@ -159,10 +169,10 @@ Inside a module, only what changed is downloaded again. For example, Neovim isn'
 | `./install.sh --server` | Ask about the modules for a server and set up the ones you pick |
 | `./install.sh` | Ask about every module (with a warning before modules that don't fit this machine) |
 | `./install.sh --laptop -y` | Set up every laptop module without asking (`--server -y` for a server) |
-| `./install.sh --update` | Pull, then update the modules on this machine that need it |
+| `./install.sh --update` | Pull, then re-apply the config of every module set up here and download only what has a new version |
 | `./install.sh --update --laptop` | The same, limited to laptop modules (`--server` for server modules) |
 | `./install.sh --update neovim ghostty` | Pull, then check and update only these modules |
-| `./install.sh --update --force` | Pull, then re-run every module set up here, even if up to date |
+| `./install.sh --update --force` | The same, but download everything again even when the installed version is the latest |
 | `./<module>/setup.sh` | Set up or update one module directly, for example `./neovim/setup.sh` |
 | `./desktop-gnome/setup.sh --list` | List the GNOME extensions with their keys and labels (see [desktop-gnome](./desktop-gnome) for more options) |
 | `./install.sh --help` | Show all options |
@@ -186,14 +196,14 @@ No module needs `sudo` itself.
 
 ## 🧭 How it works
 
-Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a thin layer on top: it asks, runs the module's `setup.sh`, and records what it installed.
+Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a thin layer on top: it asks, and runs the module's `setup.sh`.
 
 | Principle | What it means in practice |
 | :--- | :--- |
 | **Rootless** | Binaries go to `~/.local/bin` or `~/.local/<tool>`, configs to `~/.config` or your dotfiles, GNOME extensions to `~/.local/share/gnome-shell/extensions` |
 | **Non-destructive** | An existing config is backed up with a timestamp (`*.bak.YYYYmmdd-HHMMSS`) before it's replaced. Your `~/.bashrc` only gets one `source` line appended |
 | **Atomic where it matters** | Neovim is unpacked next to the old version and only swapped in after it runs |
-| **Idempotent** | Re-running a setup is always safe; `install.sh` additionally skips modules that are already up to date |
+| **Idempotent** | Re-running a setup is always safe: configs are applied again, and nothing is downloaded when the installed version is already the latest |
 | **Official sources** | GitHub Releases, extensions.gnome.org, and files shipped in this repo (for example the Molokai theme, so `vim` works offline) |
 
 ### Where things are installed
@@ -208,7 +218,6 @@ Every module is a folder with a `setup.sh` and a `README.md`. `install.sh` is a 
 | desktop-gnome, clipboard | `~/.local/share/gnome-shell/extensions/<uuid>/`, GNOME settings (`gsettings`) |
 | shot | `~/.local/bin/shot`, `~/.config/shot/host` |
 | lazydocker | `~/.local/bin/lazydocker` |
-| install.sh | `~/.local/state/box-init/<module>` (update records) |
 
 Each module's README has an **Uninstall** section.
 
@@ -257,8 +266,8 @@ box-init/
 | Problem | Fix |
 | :--- | :--- |
 | `--update` says `git pull failed` | You have local changes or a diverged branch. Commit or stash them (`git stash`), then run again |
-| A module says it's up to date, but you want it re-run | `./install.sh --update --force <module>` |
+| You want a tool downloaded again even though it's up to date | `./install.sh --update --force <module>` |
 | A GNOME extension doesn't appear after installing | Log out and back in once. Then see [desktop-gnome → Troubleshooting](./desktop-gnome/README.md#️-troubleshooting) |
 | Neovim shortcuts don't work over SSH | Keys are handled by the terminal on your laptop: install the [ghostty](./ghostty) module there and restart Ghostty |
-| `Couldn't check (offline?)` during `--update` | No internet access to GitHub or extensions.gnome.org. Run it again when you're online |
+| `Couldn't check for a new … (offline?)` | No access to GitHub or extensions.gnome.org. The installed version is kept and the config was still applied; run it again when you're online to get updates |
 | Anything else in Neovim | [neovim/docs/troubleshooting.md](./neovim/docs/troubleshooting.md) |

@@ -94,7 +94,9 @@ Then **log out and log back in once**: on Wayland, GNOME only picks up new exten
 * **Installed extensions are checked, not re-downloaded blindly.** Each is compared with the version on extensions.gnome.org and downloaded again only when a newer one is out (`✅ Blur my Shell is up to date (version 81)`).
 * **`./install.sh --update`** does this for the extensions installed on that laptop, without any questions. It never adds extensions you skipped.
 * **Adding one later:** run `./desktop-gnome/setup.sh` again any time to add an extension you skipped.
-* **Settings:** box-init's settings (listed below) are applied again on every update. Other settings you change yourself are kept.
+* **Settings:** box-init's settings (listed above) are applied again on every run. Other settings you change yourself are kept.
+* **Offline:** installed extensions are kept as they are and the settings are still applied.
+* **`--force`** (`./install.sh --update --force desktop-gnome`) downloads the installed extensions again even when they're up to date.
 
 ## 🛠️ Troubleshooting
 

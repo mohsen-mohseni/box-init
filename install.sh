@@ -41,12 +41,12 @@ Usage:
                                    (-y / --yes answers yes to every question; without
                                    --laptop/--server it uses the detected machine type)
   ./install.sh --update            Pull the latest box-init, then re-run the setup of every
-                                   module set up on this machine that needs it (no questions)
+                                   module set up on this machine (no questions)
   ./install.sh --update neovim ... Pull, then re-run only these modules
   ./install.sh --update --laptop   Pull, then update only the modules for a laptop (or --server)
-                                   (--update checks first and only re-runs modules whose
-                                   box-init files or upstream versions changed)
-  --force                          Re-run modules even if they're up to date
+                                   Configs are always applied again; binaries, extensions and
+                                   plugins are only downloaded when a new version is out
+  --force                          Download again even when the installed version is the latest
   ./install.sh --help              Show this help
 EOF
 }
@@ -76,146 +76,14 @@ is_installed() {
     esac
 }
 
-# ------------------------------------------------------------
-# Update check: does a module need to be set up again?
-# ------------------------------------------------------------
-# After a successful setup, box-init records two things per module in
-# ~/.local/state/box-init/<module>:
-#   1. a fingerprint of the module's files in this repo (docs not counted)
-#   2. the upstream versions it installed (releases, extensions, plugins)
-# A module needs an update when either one is different now.
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/box-init"
-
-module_hash() {
-    (cd "$BASE_DIR" && find "$1" -type f ! -name '*.md' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
-}
-
-# Latest release tag of a GitHub repo (via the "latest" redirect: no API limit)
-latest_tag() {
-    curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest" 2>/dev/null | sed -E 's#.*/tag/##; t; d'
-}
-
-# Version of a GNOME extension on extensions.gnome.org for this GNOME version
-ext_latest_version() {
-    local ver
-    ver=$(gnome-shell --version 2>/dev/null | awk '{print $3}' | cut -d. -f1)
-    curl -fsSL "https://extensions.gnome.org/extension-info/?pk=$1&shell_version=$ver" 2>/dev/null |
-        python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null
-}
-
-# upstream_versions <module> [quick]: one line naming the newest upstream
-# versions, empty for modules that only copy files. Prints "?" if it couldn't
-# check (offline). "quick" skips the slow Neovim plugin check (used to record
-# the state right after a setup, when the plugins were just updated).
-upstream_versions() {
-    local mod="$1" quick="${2:-}" v out=""
-    local ext="$HOME/.local/share/gnome-shell/extensions"
-    case "$mod" in
-        ble-sh)
-            v=$(curl -fsSL https://api.github.com/repos/akinomyoga/ble.sh/releases/latest 2>/dev/null |
-                grep -oE 'ble-[^"/]+\.tar\.xz' | head -n 1)
-            [[ -z "$v" ]] && v=$(latest_tag akinomyoga/ble.sh)
-            out="${v:-?}"
-            ;;
-        lazydocker)
-            v=$(latest_tag jesseduffield/lazydocker)
-            out="${v:-?}"
-            ;;
-        neovim)
-            v=$(latest_tag neovim/neovim)
-            out="nvim ${v:-?}"
-            if [[ -z "$quick" && -x "$HOME/.local/nvim/bin/nvim" ]]; then
-                # Ask lazy.nvim to fetch every plugin and count the ones with new commits
-                local n
-                n=$(timeout 180 "$HOME/.local/nvim/bin/nvim" --headless "+lua (function()
-                  local ok = pcall(function() require('lazy.manage').check({ wait = true, show = false }) end)
-                  local count = 0
-                  for _, p in pairs(require('lazy.core.config').plugins) do
-                    if p._ and p._.updates then count = count + 1 end
-                  end
-                  io.stdout:write('\\nBOXINIT_COUNT=' .. (ok and tostring(count) or '?') .. '\\n')
-                end)()" +qa 2>&1 | sed -n 's/.*BOXINIT_COUNT=\([0-9?]*\).*/\1/p' | tail -n 1)
-                if [[ "$n" == "?" || -z "$n" ]]; then
-                    out+=", plugins ?"
-                elif [[ "$n" -gt 0 ]]; then
-                    out+=", plugin updates for $n"
-                fi
-            fi
-            ;;
-        clipboard)
-            v=$(ext_latest_version 779)
-            out="clipboard-indicator ${v:-?}"
-            ;;
-        desktop-gnome)
-            local entry key where id uuid name desc
-            while IFS='|' read -r key where id uuid name desc; do
-                [[ -d "$ext/$uuid" ]] || continue
-                v=$(ext_latest_version "$id")
-                out+="$key ${v:-?} "
-            done < <(bash "$BASE_DIR/desktop-gnome/setup.sh" --list-ids)
-            out="${out% }"
-            ;;
-    esac
-    echo "$out"
-}
-
-record_state() {
-    mkdir -p "$STATE_DIR"
-    printf '%s\n%s\n' "$(module_hash "$1")" "$(upstream_versions "$1" quick)" > "$STATE_DIR/$1"
-}
-
-# check_module <module>: prints why it needs an update and returns 0, or
-# returns 1 when it's up to date (2 = couldn't check new versions)
-check_module() {
-    local mod="$1" state="$STATE_DIR/$1" old_hash="" old_up="" up reasons=()
-    if [[ ! -f "$state" ]]; then
-        echo "no update record yet (first run with update checks)"
-        return 0
-    fi
-    { read -r old_hash; read -r old_up; } < "$state" || true
-    [[ "$(module_hash "$mod")" != "$old_hash" ]] && reasons+=("box-init's files for it changed")
-    up=$(upstream_versions "$mod")
-    if [[ "$up" == *"?"* ]]; then
-        if [[ ${#reasons[@]} -eq 0 ]]; then
-            echo "couldn't check for new versions (offline?)"
-            return 2
-        fi
-    elif [[ "${up%%, plugin*}" != "$old_up" ]]; then
-        reasons+=("new version: ${old_up:-none} → ${up%%, plugin*}")
-    fi
-    [[ "$up" == *"plugin updates"* ]] && reasons+=("${up##*, }")
-    if [[ ${#reasons[@]} -gt 0 ]]; then
-        (IFS=';'; echo "${reasons[*]}" | sed 's/;/; /g')
-        return 0
-    fi
-    return 1
-}
-
+# Every run applies the module's config again. Downloads are checked inside
+# each setup.sh: a binary, extension or plugin is only downloaded when the
+# installed version doesn't match the latest one (BOX_INIT_FORCE=1, from
+# --force, downloads it anyway). Offline, the installed version is kept.
 run_module() {
     local mod="$1"
     shift
-    bash "$BASE_DIR/$mod/setup.sh" "$@" && record_state "$mod"
-}
-
-# setup_with_check <module> [args]: for a module already set up, check first
-# and only run its setup when something changed
-setup_with_check() {
-    local mod="$1" why rc=0
-    shift
-    if ! is_installed "$mod" || [[ "${FORCE:-0}" == "1" ]]; then
-        run_module "$mod" "$@"
-        return
-    fi
-    echo "🔍 Checking $mod for updates..."
-    why=$(check_module "$mod") || rc=$?
-    case "$rc" in
-        0)
-            echo "⬆️  $mod needs an update: $why"
-            run_module "$mod" "$@"
-            ;;
-        1) echo "✅ $mod is up to date, nothing to do." ;;
-        2) echo "⚠️  $mod: $why. Skipped; run again later, or with --force." ;;
-    esac
+    bash "$BASE_DIR/$mod/setup.sh" "$@"
 }
 
 # ------------------------------------------------------------
@@ -311,32 +179,10 @@ update() {
     fi
 
     export BOX_INIT_UPDATE=1 # module setups: update what is installed, ask nothing
-    echo "==> Checking for updates: ${selected[*]}"
-    local failed=() updated=() current=() unchecked=() mod why rc
+    echo "==> Updating: ${selected[*]}"
+    echo "    (configs are applied again; downloads only where a new version is out)"
+    local failed=() mod
     for mod in "${selected[@]}"; do
-        rc=0
-        if [[ "${FORCE:-0}" == "1" ]]; then
-            why="--force"
-        else
-            why=$(check_module "$mod") || rc=$?
-        fi
-        case "$rc" in
-            1)
-                printf '   ✅ %-14s up to date\n' "$mod"
-                current+=("$mod")
-                continue
-                ;;
-            2)
-                printf '   ⚠️  %-14s %s\n' "$mod" "$why"
-                unchecked+=("$mod")
-                continue
-                ;;
-        esac
-        printf '   ⬆️  %-14s %s\n' "$mod" "$why"
-        updated+=("$mod")
-    done
-
-    for mod in "${updated[@]}"; do
         echo ""
         echo "------------------------------------------"
         echo "   🔄 $mod"
@@ -347,28 +193,21 @@ update() {
     done
 
     echo ""
-    [[ ${#current[@]} -gt 0 ]] && echo "✅ Already up to date: ${current[*]}"
-    [[ ${#unchecked[@]} -gt 0 ]] && echo "⚠️  Couldn't check (offline?), not updated: ${unchecked[*]}. Run again later, or with --force."
     if [[ ${#failed[@]} -gt 0 ]]; then
         echo "⚠️  Updated with errors in: ${failed[*]} (see the output above)."
         exit 1
     fi
-    if [[ ${#updated[@]} -eq 0 ]]; then
-        echo "✅ Nothing to update."
-        return
-    fi
-    echo "✅ Updated: ${updated[*]}"
+    echo "✅ Updated: ${selected[*]}"
     echo "   Restart Neovim / Ghostty / your shell to pick up the changes."
 }
 
 ONLY=""
 # Flags that can go anywhere: --force, -y / --yes
-export FORCE=0
 YES=0
 args=()
 for a in "$@"; do
     case "$a" in
-        --force) FORCE=1 ;;
+        --force) export BOX_INIT_FORCE=1 ;;
         -y | --yes) YES=1 ;;
         *) args+=("$a") ;;
     esac
@@ -486,7 +325,7 @@ for entry in "${CATALOG[@]}"; do
         continue
     fi
     if ask "👉 Set up [$mod]?"; then
-        setup_with_check "$mod"
+        run_module "$mod"
     else
         echo "⏭️  Skipped $mod."
     fi

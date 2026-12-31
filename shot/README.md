@@ -46,7 +46,7 @@ On the server, files go to `~/screenshots` with names like `shot-20261231-101530
 
 ## 🔄 Updating
 
-`./install.sh --update` re-installs `shot` whenever the script changes in box-init.
+`./install.sh --update` copies the `shot` script again every time. Nothing is downloaded.
 
 ## 🛠️ Troubleshooting
 

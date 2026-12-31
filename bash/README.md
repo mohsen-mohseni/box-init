@@ -63,7 +63,7 @@ Your own `~/.bashrc` stays as it is. Put personal changes there, not in `~/.bash
 
 ## 🔄 Updating
 
-`./install.sh --update` re-runs this module whenever `bashrc.custom` changes in box-init. Open a new terminal afterwards.
+`./install.sh --update` copies `bashrc.custom` to `~/.bashrc.devkit` again every time. Nothing is downloaded. Open a new terminal afterwards.
 
 ## 🗑️ Uninstall
 

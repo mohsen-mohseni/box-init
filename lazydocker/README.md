@@ -40,7 +40,7 @@ Run `lazydocker` (in a folder with a `docker-compose.yml`, it shows that project
 
 ## 🔄 Updating
 
-`./install.sh --update` checks GitHub for a new lazydocker release and installs it only when there is one. Running `./lazydocker/setup.sh` yourself does the same (it skips the download when you already have the latest version).
+`./install.sh --update` (or running `./lazydocker/setup.sh` yourself) compares your `lazydocker --version` with the latest release and downloads only when they differ. Offline, the installed one is kept. `--force` downloads it again anyway.
 
 ## 🛠️ Troubleshooting
 

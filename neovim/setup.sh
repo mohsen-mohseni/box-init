@@ -41,8 +41,10 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 # Skip the download when the installed Neovim is already the latest release
 NVIM_LATEST=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/neovim/neovim/releases/latest 2>/dev/null | sed -E 's#.*/tag/##; t; d' || true)
 NVIM_INSTALLED=$("$NVIM_INSTALL_DIR/bin/nvim" --version 2>/dev/null | head -n 1 | awk '{print $2}' || true)
-if [[ -n "$NVIM_LATEST" && "$NVIM_LATEST" == "$NVIM_INSTALLED" ]]; then
-    echo "==> Neovim $NVIM_INSTALLED is the latest release; keeping it."
+if [[ -z "$NVIM_LATEST" && -n "$NVIM_INSTALLED" ]]; then
+    echo "⚠️  Couldn't check for a new Neovim release (offline?); keeping $NVIM_INSTALLED."
+elif [[ -n "$NVIM_LATEST" && "$NVIM_LATEST" == "$NVIM_INSTALLED" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
+    echo "✅ Neovim $NVIM_INSTALLED is the latest release; no download needed."
 else
     echo "==> Installing latest official Neovim binary into $NVIM_INSTALL_DIR..."
     NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
