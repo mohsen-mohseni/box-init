@@ -76,6 +76,8 @@ if VITALS_UUID=$(install_extension 1460 "Vitals"); then
         vset hot-sensors "['_processor_usage_', '_memory_usage_', '__temperature_max__', '__network-rx_max__']"
         # Vitals asks an outside website for your public IP every minute by default; don't
         vset include-public-ip false
+        # Middle of the top bar, next to the clock (0 left, 1 center, 2 right)
+        vset position-in-panel 1
     else
         echo "⚠️  Couldn't apply Vitals settings (glib-compile-schemas missing); it uses its defaults." >&2
     fi
