@@ -75,6 +75,10 @@ return {
     opts = {
       picker = {
         actions = { confirm_when_ready = confirm_when_ready },
+        -- Preview files up to 4 MB (default 1 MB: bigger files, like
+        -- treasury/models.py at 1.7 MB, showed the result's raw data instead).
+        -- A 1.7 MB file takes about 0.2 s to show, once per file.
+        previewers = { file = { max_size = 4 * 1024 * 1024 } },
         win = {
           input = {
             keys = { ["<CR>"] = { "confirm_when_ready", mode = { "n", "i" } } },
