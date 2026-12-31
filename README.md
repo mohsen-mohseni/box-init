@@ -47,24 +47,45 @@ sudo apt install -y pipes-sh cava
 
 ## 🚀 Usage
 
+### 1. First time on a machine
+
 ```bash
 git clone https://github.com/mohsen-mohseni/box-init.git ~/.box-init
 cd ~/.box-init
-chmod +x install.sh */setup.sh
 ./install.sh
 ```
 
-`install.sh` asks for each module whether to set it up, so you can install only what you need.
+`install.sh` asks about each module (y/N), so you set up only what that machine needs:
 
-### 🔄 Updating
+| Machine | Modules you usually want |
+| :--- | :--- |
+| Laptop (GNOME desktop) | `bash`, `ble-sh`, `ghostty`, `desktop-gnome`, `clipboard`, `shot`, `lazydocker` (plus `neovim` if you edit locally) |
+| Server / VM over SSH | `bash`, `ble-sh`, `vim`, `neovim` |
+
+When it finishes, open a new terminal (or run `source ~/.bashrc`).
+
+### 2. Updating later
 
 ```bash
+cd ~/.box-init
 ./install.sh --update
 ```
 
-Pulls the latest box-init, then re-runs the setup of every module already set up on this machine, with no questions. It finds them by what their setup created, so modules you set up by running their own `setup.sh` count too. On the laptop that's usually Ghostty, the clipboard, `shot` and so on; on a server, Bash and Neovim. Then restart Neovim, Ghostty or your shell.
+One command per machine, no questions:
+1. Pulls the latest box-init (`git pull`).
+2. Re-runs the setup of every module already set up on that machine. It finds them by what their setup created, so modules you set up by running their own `setup.sh` count too.
+3. Prints what it updated. Then restart Neovim, Ghostty or your shell to use the changes.
 
-* `./install.sh --update neovim ghostty` updates only these modules.
-* If `git pull` can't fast-forward (local changes, or a diverged branch), nothing is run; fix that first.
+| Command | What it does |
+| :--- | :--- |
+| `./install.sh` | Ask about each module and set up the ones you pick |
+| `./install.sh --update` | Pull, then update every module set up on this machine |
+| `./install.sh --update neovim ghostty` | Pull, then update only these modules |
+| `./<module>/setup.sh` | Set up or update one module by hand (for example `./neovim/setup.sh`) |
+| `./install.sh --help` | Show these options |
 
-Each module's README has its details. For Neovim, start with [`neovim/README.md`](./neovim/README.md); the full shortcut list is in [`neovim/docs/shortcuts.md`](./neovim/docs/shortcuts.md).
+If `git pull` can't fast-forward (you have local changes, or the branch diverged), `--update` stops before running anything; fix that first. If one module fails, the others still run, and the failed ones are listed at the end.
+
+### 3. Module details
+
+Each module has its own README. For Neovim, start with [`neovim/README.md`](./neovim/README.md); the full shortcut list is in [`neovim/docs/shortcuts.md`](./neovim/docs/shortcuts.md).
