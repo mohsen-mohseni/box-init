@@ -90,3 +90,8 @@ vim.opt.diffopt = vim.tbl_filter(function(item)
   return not item:match("^linematch") and not item:match("^inline:")
 end, vim.split(vim.o.diffopt, ",", { trimempty = true }))
 vim.opt.diffopt:append("inline:simple")
+
+-- Speed: no plugin here uses Neovim's Python support (`:python3`), but the
+-- first Python file you open makes Neovim look for it (about 30 ms each start).
+-- Python code, Pyright, Ruff and the debugger don't need it.
+vim.g.loaded_python3_provider = 0
