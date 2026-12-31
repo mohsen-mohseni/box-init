@@ -41,6 +41,7 @@ sudo apt install -y pipes-sh cava
 | [`desktop-gnome/`](./desktop-gnome) | Dual-monitor Alt+Tab management (AATWS) | Installed directly from the official **GNOME Extensions API** | ❌ No |
 | [`clipboard/`](./clipboard) | Clipboard history for every app on the laptop (Chrome, Ghostty, Neovim over SSH); `Super + Shift + V` | **Clipboard Indicator** extension from the official **GNOME Extensions API** | ❌ No |
 | [`shot/`](./shot) | `shot` sends your latest laptop screenshot to the server and copies its path, ready to paste to Claude | Script copied into `~/.local/bin` (uses your SSH config) | ❌ No |
+| [`lazydocker/`](./lazydocker) | Terminal dashboard for Docker: containers, logs, stats, compose services in one screen | Official binary from **GitHub Releases** into `~/.local/bin` | ❌ No |
 
 ---
 
