@@ -11,12 +11,14 @@ CATALOG=(
     "vim|both|Vim with the Molokai theme (handy on servers without Neovim)"
     "neovim|both|LazyVim IDE for Python/Django: search, Git diff review, debugger"
     "ghostty|laptop|Ghostty terminal with the Monokai Pro theme"
-    "desktop-gnome|laptop|GNOME extensions, each asked separately:"
+    "desktop-gnome|laptop|GNOME extensions, each asked separately"
     "clipboard|laptop|Clipboard history for every app (Super+Shift+V)"
     "shot|laptop|Send your latest screenshot to the server, path copied"
     "lazydocker|both|Terminal dashboard for Docker (wherever you can run Docker)"
 )
-# Sub-items of a module, shown indented under it (the module asks about each)
+# Modules with optional parts: install.sh asks about each part itself, using
+# `setup.sh --list` (key|where|name|description) and then `setup.sh --only a,b`
+MODULES_WITH_PARTS=("desktop-gnome")
 SUBITEMS_desktop_gnome=(
     "Advanced Alt-Tab  Alt+Tab shows only the current monitor's windows"
     "Vitals            CPU, memory, temperature, network in the top bar"
@@ -68,7 +70,9 @@ is_installed() {
 }
 
 run_module() {
-    bash "$BASE_DIR/$1/setup.sh"
+    local mod="$1"
+    shift
+    bash "$BASE_DIR/$mod/setup.sh" "$@"
 }
 
 # ------------------------------------------------------------
@@ -215,6 +219,29 @@ fi
 
 not_for_here=()
 
+# ask_parts <module>: ask about each part of the module (skipping parts that
+# don't fit --laptop / --server), then set up only the chosen ones
+ask_parts() {
+    local mod="$1" key pwhere name pdesc choice chosen=()
+    while IFS='|' read -r key pwhere name pdesc <&3; do
+        [[ -z "$key" ]] && continue
+        if [[ -n "$ONLY" && "$pwhere" != "both" && "$pwhere" != "$ONLY" ]]; then
+            not_for_here+=("$mod/$name")
+            continue
+        fi
+        echo ""
+        echo "   ↳ $name  [$(where_label "$pwhere")]"
+        echo "     $pdesc"
+        read -rp "     👉 Install $name? (y/N): " choice || choice=""
+        [[ "$choice" =~ ^[Yy]$ ]] && chosen+=("$key")
+    done 3< <(bash "$BASE_DIR/$mod/setup.sh" --list)
+    if [[ ${#chosen[@]} -eq 0 ]]; then
+        echo "⏭️  Skipped $mod (nothing chosen)."
+        return
+    fi
+    run_module "$mod" --only "$(IFS=,; echo "${chosen[*]}")"
+}
+
 for entry in "${CATALOG[@]}"; do
     IFS='|' read -r mod where desc <<<"$entry"
     if [[ -n "$ONLY" && "$where" != "both" && "$where" != "$ONLY" ]]; then
@@ -224,14 +251,12 @@ for entry in "${CATALOG[@]}"; do
     echo ""
     echo "📦 $mod  [$(where_label "$where")]"
     echo "   $desc"
-    subs_var="SUBITEMS_${mod//-/_}[@]"
-    if [[ -n "${!subs_var+x}" ]]; then
-        for sub in "${!subs_var}"; do
-            echo "     ↳ $sub"
-        done
-    fi
     if [[ "$where" != "both" && "$where" != "$HERE" ]]; then
         echo "   ⚠️  Meant for a $where; this machine looks like a $HERE."
+    fi
+    if [[ " ${MODULES_WITH_PARTS[*]} " == *" $mod "* ]]; then
+        ask_parts "$mod"
+        continue
     fi
     read -rp "👉 Set up [$mod]? (y/N): " choice
     if [[ "$choice" =~ ^[Yy]$ ]]; then

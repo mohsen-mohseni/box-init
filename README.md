@@ -64,7 +64,7 @@ cd ~/.box-init
 | `./install.sh --server` | Only modules for a server: 🖥️ server-only and 💻🖥️ both |
 | `./install.sh` | Every module. It guesses the machine type (a graphical session means laptop) and warns before a module that doesn't fit. Over SSH the guess says "server" even on a laptop, so prefer the flags |
 
-Modules with several parts, like `desktop-gnome`, list their parts indented (`↳`) and then ask about each part separately.
+Modules with several parts, like `desktop-gnome`, aren't asked as one module: each part is asked directly, indented (`↳`) with its own label, and only the parts you pick are installed. `--laptop` / `--server` filter the parts too, so a part that doesn't fit the machine isn't asked.
 
 Typical picks:
 

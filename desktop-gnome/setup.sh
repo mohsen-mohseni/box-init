@@ -1,15 +1,65 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# GNOME desktop extensions (💻 laptop only: they need a GNOME session),
-# installed for the current user only (no sudo) from the official GNOME
-# Extensions API. Asks about each one, so every laptop gets only what you want. Extensions already installed are updated without asking.
+# GNOME desktop extensions, installed for the current user only (no sudo) from
+# the official GNOME Extensions API. Every extension is optional.
+# Extensions already installed are always updated, without asking.
 #
-#   ./setup.sh          ask for each extension not installed yet; update the rest
-#   ./setup.sh --all    install / update all of them without asking
+#   ./setup.sh                 ask about each extension not installed yet
+#   ./setup.sh --laptop        the same, asking only about laptop/both extensions
+#   ./setup.sh --server        the same, asking only about server/both extensions
+#   ./setup.sh --all           install all of them without asking
+#   ./setup.sh --only a,b      install these (keys from --list) without asking
+#   ./setup.sh --list          print key|where|name|description of every extension
 #
+# install.sh asks about each extension itself and then runs --only.
 # `./install.sh --update` runs this with BOX_INIT_UPDATE=1: it only updates the
 # extensions already installed and never asks.
+
+# key | where (laptop / server / both) | extensions.gnome.org id | UUID | name | what it does
+# GNOME extensions only work in a GNOME desktop session, so all are laptop-only.
+EXTENSIONS=(
+    "aatws|laptop|4412|advanced-alt-tab@G-dH.github.com|Advanced Alt-Tab|Alt+Tab shows only the windows of the current monitor"
+    "vitals|laptop|1460|Vitals@CoreCoding.com|Vitals|CPU, memory, temperature and network speed in the top bar"
+    "searchlight|laptop|5489|search-light@icedman.github.com|Search Light|Spotlight-style search box for apps, files and settings (Super+F)"
+    "gsconnect|laptop|1319|gsconnect@andyholmes.github.io|GSConnect|Android phone integration: notifications, shared clipboard, files, SMS (needs the KDE Connect app on the phone)"
+    "blur|laptop|3193|blur-my-shell@aunetx|Blur my Shell|Frosted-glass blur behind the top bar, dock and overview"
+    "rounded|laptop|7048|rounded-window-corners@fxgn|Rounded Window Corners|Rounded corners on every window"
+)
+
+MODE="ask" ONLY_KEYS="" FOR=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --all) MODE="all" ;;
+        --only)
+            MODE="only"
+            ONLY_KEYS=",${2:-},"
+            shift
+            ;;
+        --laptop | --server) FOR="${1#--}" ;;
+        --list)
+            for entry in "${EXTENSIONS[@]}"; do
+                IFS='|' read -r key where id uuid name desc <<<"$entry"
+                echo "$key|$where|$name|$desc"
+            done
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1 (see the top of this script)"
+            exit 1
+            ;;
+    esac
+    shift
+done
+UPDATE_ONLY="${BOX_INIT_UPDATE:-0}"
+
+where_label() {
+    case "$1" in
+        laptop) echo "💻 laptop only" ;;
+        server) echo "🖥️  server only" ;;
+        both) echo "💻🖥️  laptop & server" ;;
+    esac
+}
 
 echo "==> Setting up GNOME desktop extensions..."
 
@@ -18,9 +68,6 @@ if ! command -v gnome-shell >/dev/null 2>&1 || ! command -v gnome-extensions >/d
     exit 0
 fi
 
-INSTALL_ALL=false
-[[ "${1:-}" == "--all" ]] && INSTALL_ALL=true
-UPDATE_ONLY="${BOX_INIT_UPDATE:-0}"
 
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions"
 SHELL_VER=$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)
@@ -28,15 +75,6 @@ TMP_ZIP="$(mktemp --suffix=.zip)"
 COMPILED="$(mktemp -d)"
 trap 'rm -rf "$TMP_ZIP" "$COMPILED"' EXIT
 
-# key | extensions.gnome.org id | UUID | name | what it does
-EXTENSIONS=(
-    "aatws|4412|advanced-alt-tab@G-dH.github.com|Advanced Alt-Tab|Alt+Tab shows only the windows of the current monitor"
-    "vitals|1460|Vitals@CoreCoding.com|Vitals|CPU, memory, temperature and network speed in the top bar"
-    "searchlight|5489|search-light@icedman.github.com|Search Light|Spotlight-style search box for apps, files and settings (Super+F)"
-    "gsconnect|1319|gsconnect@andyholmes.github.io|GSConnect|Android phone integration: notifications, shared clipboard, files, SMS (needs the KDE Connect app on the phone)"
-    "blur|3193|blur-my-shell@aunetx|Blur my Shell|Frosted-glass blur behind the top bar, dock and overview"
-    "rounded|7048|rounded-window-corners@fxgn|Rounded Window Corners|Rounded corners on every window"
-)
 
 # install_extension <id> <uuid> <name>
 install_extension() {
@@ -137,17 +175,20 @@ configure() {
 
 installed=() skipped=() failed=()
 for entry in "${EXTENSIONS[@]}"; do
-    IFS='|' read -r key id uuid name desc <<<"$entry"
+    IFS='|' read -r key where id uuid name desc <<<"$entry"
     if [[ -d "$EXT_DIR/$uuid" ]]; then
         action="update"
-    elif $INSTALL_ALL; then
+    elif [[ "$MODE" == "all" ]] || [[ "$MODE" == "only" && "$ONLY_KEYS" == *",$key,"* ]]; then
         action="install"
-    elif [[ "$UPDATE_ONLY" == "1" || ! -t 0 ]]; then
+    elif [[ "$MODE" == "only" || "$UPDATE_ONLY" == "1" || ! -t 0 ]]; then
+        skipped+=("$name")
+        continue
+    elif [[ -n "$FOR" && "$where" != "both" && "$where" != "$FOR" ]]; then
         skipped+=("$name")
         continue
     else
         echo ""
-        echo "   ↳ $name  [💻 laptop only]"
+        echo "   ↳ $name  [$(where_label "$where")]"
         echo "     $desc"
         read -rp "     👉 Install $name? (y/N): " choice
         if [[ ! "$choice" =~ ^[Yy]$ ]]; then

@@ -4,9 +4,13 @@
 
 ## ⚙️ Installation
 ```bash
-./setup.sh          # asks about each extension (y/N)
-./setup.sh --all    # installs all of them without asking
+./setup.sh                      # asks about each extension (y/N)
+./setup.sh --laptop             # the same, asking only about extensions for a laptop
+./setup.sh --all                # installs all of them without asking
+./setup.sh --only vitals,blur   # installs just these, without asking
+./setup.sh --list               # shows every extension: key, where it belongs, description
 ```
+`./install.sh` (and `./install.sh --laptop`) asks about each extension directly, then installs only the ones you picked. Every extension is labeled with where it belongs; all of them are **💻 laptop only**, because GNOME extensions need a desktop session, so `./install.sh --server` doesn't ask about them.
 Then **log out and log back in once**: on Wayland, GNOME only picks up new extensions at login.
 
 * Extensions already installed are **updated without asking**; you're only asked about the ones you don't have yet. Run `./setup.sh` again any time to add one you skipped.
