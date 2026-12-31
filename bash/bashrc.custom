@@ -40,7 +40,40 @@ if [ -f "${___MY_VMOPTIONS_SHELL_FILE}" ]; then
     . "${___MY_VMOPTIONS_SHELL_FILE}"
 fi
 
+# History: large, without duplicates, and shared between terminals
+# Ubuntu keeps only the last 2000 lines, and with several terminals open only
+# the one closed last is saved. Here every command is saved as soon as it
+# runs, and every terminal sees the commands of the others at its next prompt
+# (Up arrow / Ctrl+R), on the laptop and on servers alike.
+# Ubuntu's ~/.bashrc sets HISTFILESIZE=2000 before this file loads, and Bash
+# cuts the history file to that size the moment it is set. So keep the history
+# in its own file (Bash reads it after all startup files); the old
+# ~/.bash_history is copied into it the first time.
+__box_hist="${XDG_STATE_HOME:-$HOME/.local/state}/bash/history"
+if [[ ! -f "$__box_hist" ]]; then
+    mkdir -p "$(dirname "$__box_hist")"
+    if [[ -f "$HOME/.bash_history" ]]; then cp "$HOME/.bash_history" "$__box_hist"; else : > "$__box_hist"; fi
+    chmod 600 "$__box_hist"
+fi
+HISTFILE="$__box_hist"
+unset __box_hist
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTCONTROL=ignoreboth:erasedups # no duplicates, no commands starting with a space
+shopt -s histappend cmdhist
+
 # Load ble.sh (Ghost Autosuggestion) if installed
 if [[ $- == *i* ]] && [ -f "$HOME/.local/share/blesh/ble.sh" ]; then
     source "$HOME/.local/share/blesh/ble.sh"
+fi
+
+if [[ $- == *i* ]]; then
+    if [[ -n "${BLE_VERSION-}" ]]; then
+        bleopt history_share=1 # ble.sh manages history itself: let it share it
+    else
+        case ";${PROMPT_COMMAND-};" in
+            *"history -a; history -n"*) ;;
+            *) PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
+        esac
+    fi
 fi
