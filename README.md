@@ -56,4 +56,15 @@ chmod +x install.sh */setup.sh
 
 `install.sh` asks for each module whether to set it up, so you can install only what you need.
 
+### 🔄 Updating
+
+```bash
+./install.sh --update
+```
+
+Pulls the latest box-init, then re-runs the setup of every module already set up on this machine, with no questions. It finds them by what their setup created, so modules you set up by running their own `setup.sh` count too. On the laptop that's usually Ghostty, the clipboard, `shot` and so on; on a server, Bash and Neovim. Then restart Neovim, Ghostty or your shell.
+
+* `./install.sh --update neovim ghostty` updates only these modules.
+* If `git pull` can't fast-forward (local changes, or a diverged branch), nothing is run; fix that first.
+
 Each module's README has its details. For Neovim, start with [`neovim/README.md`](./neovim/README.md); the full shortcut list is in [`neovim/docs/shortcuts.md`](./neovim/docs/shortcuts.md).

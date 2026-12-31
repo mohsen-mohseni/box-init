@@ -3,17 +3,138 @@ set -euo pipefail
 
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome" "clipboard" "shot" "lazydocker")
+
+usage() {
+    cat <<'EOF'
+Usage:
+  ./install.sh                     Ask for each module whether to set it up
+  ./install.sh --update            Pull the latest box-init, then re-run the setup of every
+                                   module already set up on this machine (no questions)
+  ./install.sh --update neovim ... Pull, then re-run only these modules
+  ./install.sh --help              Show this help
+EOF
+}
+
+# Is this module set up on this machine? (looks for what its setup.sh creates,
+# so modules set up by running their own setup.sh count too)
+is_installed() {
+    local ext="$HOME/.local/share/gnome-shell/extensions"
+    case "$1" in
+        bash) [[ -f "$HOME/.bashrc.devkit" ]] ;;
+        ble-sh) [[ -d "$HOME/.local/share/blesh" ]] ;;
+        vim) [[ -f "$HOME/.vim/colors/molokai.vim" ]] ;;
+        neovim) [[ -x "$HOME/.local/nvim/bin/nvim" && -d "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" ]] ;;
+        ghostty) [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config" ]] ;;
+        desktop-gnome) [[ -d "$ext/advanced-alt-tab@G-dH.github.com" ]] ;;
+        clipboard) [[ -d "$ext/clipboard-indicator@tudmotu.com" ]] ;;
+        shot) [[ -x "$HOME/.local/bin/shot" ]] ;;
+        lazydocker) [[ -x "$HOME/.local/bin/lazydocker" ]] ;;
+        *) return 1 ;;
+    esac
+}
+
+run_module() {
+    bash "$BASE_DIR/$1/setup.sh"
+}
+
+# ------------------------------------------------------------
+# --update: pull, then re-run the modules set up on this machine
+# ------------------------------------------------------------
+update() {
+    local pull=true
+    if [[ "${1:-}" == "--no-pull" ]]; then
+        pull=false
+        shift
+    fi
+
+    if $pull; then
+        echo "==> Pulling the latest box-init..."
+        local before after
+        before="$(git -C "$BASE_DIR" rev-parse HEAD)"
+        if ! git -C "$BASE_DIR" pull --ff-only; then
+            echo "❌ git pull failed (local changes or a diverged branch?). Fix it, then run again."
+            exit 1
+        fi
+        after="$(git -C "$BASE_DIR" rev-parse HEAD)"
+        # install.sh itself may have changed: continue with the new version
+        if [[ "$before" != "$after" ]] && ! git -C "$BASE_DIR" diff --quiet "$before" "$after" -- install.sh; then
+            exec bash "$BASE_DIR/install.sh" --update --no-pull "$@"
+        fi
+    fi
+
+    local selected=()
+    if [[ $# -gt 0 ]]; then
+        local mod
+        for mod in "$@"; do
+            if [[ ! -f "$BASE_DIR/$mod/setup.sh" ]]; then
+                echo "❌ Unknown module: $mod (modules: ${MODULES[*]})"
+                exit 1
+            fi
+            selected+=("$mod")
+        done
+    else
+        local mod
+        for mod in "${MODULES[@]}"; do
+            if is_installed "$mod"; then
+                selected+=("$mod")
+            fi
+        done
+    fi
+
+    if [[ ${#selected[@]} -eq 0 ]]; then
+        echo "ℹ️  No box-init module is set up on this machine yet. Run ./install.sh first."
+        exit 0
+    fi
+
+    echo "==> Updating: ${selected[*]}"
+    local failed=() mod
+    for mod in "${selected[@]}"; do
+        echo ""
+        echo "------------------------------------------"
+        echo "   🔄 $mod"
+        echo "------------------------------------------"
+        if ! run_module "$mod"; then
+            failed+=("$mod")
+        fi
+    done
+
+    echo ""
+    if [[ ${#failed[@]} -gt 0 ]]; then
+        echo "⚠️  Updated with errors in: ${failed[*]} (see the output above)."
+        exit 1
+    fi
+    echo "✅ Updated: ${selected[*]}"
+    echo "   Restart Neovim / Ghostty / your shell to pick up the changes."
+}
+
+case "${1:-}" in
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    --update)
+        shift
+        update "$@"
+        exit 0
+        ;;
+    "") ;;
+    *)
+        echo "Unknown option: $1"
+        usage
+        exit 1
+        ;;
+esac
+
 echo "=========================================="
 echo "   🚀 Setting up box-init environment"
 echo "=========================================="
-
-MODULES=("bash" "ble-sh" "vim" "neovim" "ghostty" "desktop-gnome" "clipboard" "shot" "lazydocker")
 
 for mod in "${MODULES[@]}"; do
     echo ""
     read -rp "👉 Do you want to setup [$mod]? (y/N): " choice
     if [[ "$choice" =~ ^[Yy]$ ]]; then
-        bash "$BASE_DIR/$mod/setup.sh"
+        run_module "$mod"
     else
         echo "⏭️  Skipped $mod."
     fi
@@ -21,3 +142,4 @@ done
 
 echo ""
 echo "✅ Done! Please restart your terminal or run: source ~/.bashrc"
+echo "   Later, update everything with: ./install.sh --update"
