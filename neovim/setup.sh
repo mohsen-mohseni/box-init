@@ -48,20 +48,25 @@ elif [[ -n "$NVIM_LATEST" && "$NVIM_LATEST" == "$NVIM_INSTALLED" && "${BOX_INIT_
 else
     echo "==> Installing latest official Neovim binary into $NVIM_INSTALL_DIR..."
     NVIM_URL="https://github.com/neovim/neovim/releases/latest/download/nvim-${NVIM_ARCH}.tar.gz"
-    curl -fsSL "$NVIM_URL" -o "$TMP_DIR/nvim.tar.gz"
     # Unpack next to the old install and check it runs before swapping, so an
     # interrupted or failed download never leaves a broken Neovim behind.
     NVIM_NEW_DIR="$NVIM_INSTALL_DIR.new"
     rm -rf "$NVIM_NEW_DIR"
     mkdir -p "$NVIM_NEW_DIR"
-    tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_NEW_DIR" --strip-components=1
-    if ! "$NVIM_NEW_DIR/bin/nvim" --version >/dev/null 2>&1; then
+    if curl -fsSL "$NVIM_URL" -o "$TMP_DIR/nvim.tar.gz" &&
+        tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$NVIM_NEW_DIR" --strip-components=1 &&
+        "$NVIM_NEW_DIR/bin/nvim" --version >/dev/null 2>&1; then
+        rm -rf "$NVIM_INSTALL_DIR"
+        mv "$NVIM_NEW_DIR" "$NVIM_INSTALL_DIR"
+    else
         rm -rf "$NVIM_NEW_DIR"
-        echo "❌ The downloaded Neovim doesn't run; the installed one was kept."
-        exit 1
+        if [[ -x "$NVIM_INSTALL_DIR/bin/nvim" ]]; then
+            echo "⚠️  The Neovim download failed; keeping the installed ${NVIM_INSTALLED:-version}."
+        else
+            echo "❌ The Neovim download failed, and no Neovim is installed yet."
+            exit 1
+        fi
     fi
-    rm -rf "$NVIM_INSTALL_DIR"
-    mv "$NVIM_NEW_DIR" "$NVIM_INSTALL_DIR"
     ln -sf "$NVIM_INSTALL_DIR/bin/nvim" "$BIN_DIR/nvim"
 fi
 
@@ -154,13 +159,25 @@ cp -r "$SCRIPT_DIR/config/"* "$CONFIG_DIR/"
 config_hash "$CONFIG_DIR" > "$HASH_FILE"
 echo "✅ Config deployed."
 
-# 7. Plugins: lazy.nvim clones missing plugins and fetches only those with new commits
+# 7. Plugins: lazy.nvim clones missing plugins and fetches only those with new
+# commits. lazy doesn't treat a failed git fetch as an error, so success is
+# judged from git's own "fatal:" messages in this step's output.
 echo "==> Syncing plugins (only new commits are downloaded)..."
-if "$BIN_DIR/nvim" --headless "+Lazy! sync" +qa >>"$LOG" 2>&1; then
-    echo "✅ Plugins up to date."
+SYNC_LOG="$(mktemp)"
+"$BIN_DIR/nvim" --headless "+lua (function()
+  local ok = pcall(function() require('lazy').sync({ wait = true, show = false }) end)
+  io.stdout:write('\nBOXINIT_SYNC=' .. (ok and 'ok' or 'error') .. '\n')
+end)()" +qa >"$SYNC_LOG" 2>&1 || true
+cat "$SYNC_LOG" >>"$LOG"
+FAILED_PLUGINS=$(sed 's/\x1b\[[0-9;]*m//g' "$SYNC_LOG" | grep -E 'fatal:|error:' | sed -n 's/^\[\([^]]*\)\].*/\1/p' | sort -u | tr '\n' ' ' || true)
+if ! grep -q "BOXINIT_SYNC=ok" "$SYNC_LOG"; then
+    echo "⚠️  Plugin sync didn't finish; the installed plugins are kept. See $LOG"
+elif [[ -n "$FAILED_PLUGINS" ]]; then
+    echo "⚠️  Couldn't update these plugins (offline?): ${FAILED_PLUGINS% }. The installed versions are kept; see $LOG"
 else
-    echo "⚠️  Plugin sync had problems (offline?); see $LOG"
+    echo "✅ Plugins up to date."
 fi
+rm -f "$SYNC_LOG"
 
 # Lazy updates nvim-treesitter (and its queries) but quits before the parsers are
 # rebuilt, so old parsers stay behind and Neovim shows "Query error ... Invalid
@@ -177,44 +194,60 @@ echo "==> Updating Treesitter parsers (only changed ones are rebuilt)..."
       missing[#missing + 1] = lang
     end
   end
-  if #missing > 0 then ts.install(missing, { force = true }):wait(600000) end
-  ts.update():wait(600000)
-end)()" +qa >>"$LOG" 2>&1 && echo "✅ Parsers up to date." || echo "⚠️  Parser update had problems; see $LOG"
+  local ok = pcall(function()
+    if #missing > 0 then ts.install(missing, { force = true }):wait(600000) end
+    ts.update():wait(600000)
+  end)
+  io.stdout:write('\nBOXINIT_TS=' .. (ok and 'ok' or 'error') .. '\n')
+end)()" +qa 2>>"$LOG" | tee -a "$LOG" | grep -q "BOXINIT_TS=ok" && echo "✅ Parsers up to date." || echo "⚠️  The parser update didn't finish (offline?); the installed parsers are kept. See $LOG"
 
 # 8. Mason tools: install the missing ones and update the outdated ones only
 MASON_TOOLS="pyright ruff debugpy hadolint"
-echo "==> Checking Mason tools ($MASON_TOOLS)..."
-NEED=$("$BIN_DIR/nvim" --headless "+lua (function()
-  require('lazy').load({ plugins = { 'mason.nvim' } })
-  local reg, done = require('mason-registry'), false
-  reg.refresh(function() done = true end)
-  vim.wait(60000, function() return done end)
-  local need = {}
-  for name in ('$MASON_TOOLS'):gmatch('%S+') do
-    local ok, p = pcall(reg.get_package, name)
-    if ok then
-      if not p:is_installed() then
-        need[#need + 1] = name .. ':new'
-      else
-        local okv, latest = pcall(p.get_latest_version, p)
-        if okv and latest and p:get_installed_version() ~= latest then
-          need[#need + 1] = name .. ':' .. p:get_installed_version() .. '->' .. latest
+# Prints the tools that are missing or outdated, or "?" if the check failed
+mason_needs() {
+    local out
+    out=$("$BIN_DIR/nvim" --headless "+lua (function()
+      local ok, res = pcall(function()
+        require('lazy').load({ plugins = { 'mason.nvim' } })
+        local reg, done, refreshed = require('mason-registry'), false, false
+        reg.refresh(function(success) done = true; refreshed = success ~= false end)
+        vim.wait(60000, function() return done end)
+        if not (done and refreshed) then error('registry refresh failed') end
+        local need = {}
+        for name in ('$MASON_TOOLS'):gmatch('%S+') do
+          local p = reg.get_package(name)
+          if not p:is_installed() then
+            need[#need + 1] = name .. ':new'
+          else
+            local cur, latest = tostring(p:get_installed_version()), tostring(p:get_latest_version())
+            if cur ~= latest then need[#need + 1] = name .. ':' .. cur .. '->' .. latest end
+          end
         end
-      end
-    end
-  end
-  io.stdout:write('\nBOXINIT_NEED=' .. table.concat(need, ' ') .. '\n')
-end)()" +qa 2>>"$LOG" | sed -n 's/.*BOXINIT_NEED=//p' | tail -n 1 || true)
-if [[ -z "$NEED" ]]; then
+        return table.concat(need, ' ')
+      end)
+      io.stdout:write('\nBOXINIT_NEED=' .. (ok and ('ok ' .. res) or '?') .. '\n')
+    end)()" +qa 2>>"$LOG" | sed -n 's/.*BOXINIT_NEED=//p' | tail -n 1 || true)
+    echo "${out:-?}"
+}
+
+echo "==> Checking Mason tools ($MASON_TOOLS)..."
+NEED=$(mason_needs)
+if [[ "$NEED" == "?" ]]; then
+    echo "⚠️  Couldn't check the Mason tools (offline?); the installed ones are kept. See $LOG"
+elif [[ "$NEED" == "ok " || "$NEED" == "ok" ]]; then
     echo "✅ Mason tools up to date; no download needed."
 else
+    NEED="${NEED#ok }"
     echo "   Installing / updating: $NEED"
     NAMES=$(echo "$NEED" | tr ' ' '\n' | cut -d: -f1 | tr '\n' ' ')
     # shellcheck disable=SC2086
-    if "$BIN_DIR/nvim" --headless "+Lazy load mason.nvim" "+MasonInstall $NAMES" +qa >>"$LOG" 2>&1; then
+    "$BIN_DIR/nvim" --headless "+Lazy load mason.nvim" "+MasonInstall $NAMES" +qa >>"$LOG" 2>&1 || true
+    # Verify instead of trusting the exit code
+    AFTER=$(mason_needs)
+    if [[ "$AFTER" == "ok " || "$AFTER" == "ok" ]]; then
         echo "✅ Mason tools installed."
     else
-        echo "⚠️  Some Mason tools failed to install; see $LOG"
+        echo "⚠️  Not all Mason tools could be installed (${AFTER#ok }); see $LOG"
     fi
 fi
 

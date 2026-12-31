@@ -118,7 +118,11 @@ else:
         fi
         return 3
     fi
-    latest=$(echo "$info" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+    latest=$(echo "$info" | python3 -I -c '
+import sys, json
+d = json.load(sys.stdin)
+m = d.get("shell_version_map", {}).get(sys.argv[1]) or {}
+print(m.get("version") or d.get("version", ""))' "$SHELL_VER" 2>/dev/null || true)
     installed=$(grep -oE '"version":\s*[0-9]+' "$EXT_DIR/$uuid/metadata.json" 2>/dev/null | grep -oE '[0-9]+$' || true)
     if [[ -n "$latest" && "$latest" == "$installed" && "${BOX_INIT_FORCE:-0}" != "1" ]]; then
         echo "✅ $name is up to date (version $installed); no download needed."
@@ -126,9 +130,16 @@ else:
         return 0
     fi
     echo "==> Downloading $name ${installed:+$installed → }version ${latest:-latest} for GNOME $SHELL_VER..."
-    curl -fsSL "https://extensions.gnome.org${path}" -o "$TMP_ZIP" || return 1
-    gnome-extensions install --force "$TMP_ZIP" || return 1
-    enable_extension "$uuid"
+    if curl -fsSL "https://extensions.gnome.org${path}" -o "$TMP_ZIP" && python3 -I -m zipfile -t "$TMP_ZIP" >/dev/null 2>&1 &&
+        gnome-extensions install --force "$TMP_ZIP"; then
+        enable_extension "$uuid"
+    elif [[ -d "$EXT_DIR/$uuid" ]]; then
+        echo "⚠️  The $name download failed; keeping the installed one."
+        enable_extension "$uuid"
+    else
+        echo "❌ The $name download failed."
+        return 1
+    fi
 }
 
 # On Wayland, GNOME only sees a newly installed extension after the next login,

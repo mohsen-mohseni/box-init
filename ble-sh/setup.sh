@@ -34,13 +34,22 @@ elif [[ -f "$INSTALL_DIR/ble.sh" && "$LATEST" == "$INSTALLED" && "${BOX_INIT_FOR
     echo "✅ ble.sh is up to date ($INSTALLED); no download needed."
 else
     echo "==> Downloading: $DOWNLOAD_URL${INSTALLED:+ (installed: $INSTALLED)}"
-    curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/blesh.tar.xz"
-
-    echo "==> Extracting to $INSTALL_DIR..."
-    rm -rf "$INSTALL_DIR"
-    mkdir -p "$INSTALL_DIR"
-    tar -xJf "$TMP_DIR/blesh.tar.xz" -C "$INSTALL_DIR" --strip-components=1
-    echo "$LATEST" > "$MARKER"
+    # Unpack next to the old install and swap only when it's complete
+    if curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/blesh.tar.xz" &&
+        mkdir -p "$TMP_DIR/new" &&
+        tar -xJf "$TMP_DIR/blesh.tar.xz" -C "$TMP_DIR/new" --strip-components=1 &&
+        [[ -f "$TMP_DIR/new/ble.sh" ]]; then
+        echo "==> Installing to $INSTALL_DIR..."
+        rm -rf "$INSTALL_DIR"
+        mkdir -p "$(dirname "$INSTALL_DIR")"
+        mv "$TMP_DIR/new" "$INSTALL_DIR"
+        echo "$LATEST" > "$MARKER"
+    elif [[ -f "$INSTALL_DIR/ble.sh" ]]; then
+        echo "⚠️  The download failed; keeping the installed ble.sh."
+    else
+        echo "❌ The ble.sh download failed."
+        exit 1
+    fi
 fi
 
 BLERC="$HOME/.blerc"

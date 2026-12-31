@@ -28,7 +28,11 @@ EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 echo "==> Checking the official GNOME Extensions website for GNOME $SHELL_VER..."
 INFO_JSON=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${EXT_ID}&shell_version=${SHELL_VER}" 2>/dev/null || true)
 DOWNLOAD_PATH=$(echo "$INFO_JSON" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4 || true)
-LATEST=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+LATEST=$(echo "$INFO_JSON" | python3 -I -c '
+import sys, json
+d = json.load(sys.stdin)
+m = d.get("shell_version_map", {}).get(sys.argv[1]) or {}
+print(m.get("version") or d.get("version", ""))' "$SHELL_VER" 2>/dev/null || true)
 INSTALLED=$(python3 -I -c 'import sys,json; print(json.load(open(sys.argv[1])).get("version",""))' "$EXT_DIR/metadata.json" 2>/dev/null || true)
 
 SUPPORTED=$(echo "$INFO_JSON" | python3 -I -c 'import sys,json; print("yes" if sys.argv[1] in json.load(sys.stdin).get("shell_version_map",{}) else "no")' "$SHELL_VER" 2>/dev/null || echo "yes")
@@ -48,9 +52,15 @@ elif [[ -n "$LATEST" && "$LATEST" == "$INSTALLED" && "${BOX_INIT_FORCE:-0}" != "
     echo "✅ Clipboard Indicator is up to date (version $INSTALLED); no download needed."
 else
     echo "==> Downloading Clipboard Indicator ${INSTALLED:+$INSTALLED → }version ${LATEST:-latest}..."
-    curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP"
-    [[ -d "$EXT_DIR" ]] || NEW_INSTALL=1
-    gnome-extensions install --force "$TMP_ZIP"
+    if curl -fsSL "https://extensions.gnome.org${DOWNLOAD_PATH}" -o "$TMP_ZIP" && python3 -I -m zipfile -t "$TMP_ZIP" >/dev/null 2>&1; then
+        [[ -d "$EXT_DIR" ]] || NEW_INSTALL=1
+        gnome-extensions install --force "$TMP_ZIP"
+    elif [[ -d "$EXT_DIR" ]]; then
+        echo "⚠️  The download failed; keeping the installed Clipboard Indicator."
+    else
+        echo "❌ The Clipboard Indicator download failed."
+        exit 1
+    fi
 fi
 
 # Enable it. On Wayland, GNOME only sees a newly installed extension after the

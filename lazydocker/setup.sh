@@ -27,18 +27,25 @@ if [[ -z "$TAG" ]]; then
         echo "❌ Could not find the latest lazydocker release (GitHub unreachable?)."
         exit 1
     fi
-elif [[ "${BOX_INIT_FORCE:-0}" != "1" ]] && "$LOCAL_BIN/lazydocker" --version 2>/dev/null | grep -q "Version: $VERSION"; then
+elif [[ "${BOX_INIT_FORCE:-0}" != "1" ]] && [[ "$("$LOCAL_BIN/lazydocker" --version 2>/dev/null | sed -n 's/^Version: *//p' | head -n 1)" == "$VERSION" ]]; then
     echo "✅ lazydocker $VERSION is up to date; no download needed."
 else
     TMP_DIR="$(mktemp -d)"
     trap 'rm -rf "$TMP_DIR"' EXIT
     URL="https://github.com/jesseduffield/lazydocker/releases/download/${TAG}/lazydocker_${VERSION}_Linux_${ARCH}.tar.gz"
     echo "==> Downloading lazydocker $VERSION ($ARCH)..."
-    curl -fsSL "$URL" -o "$TMP_DIR/lazydocker.tar.gz"
-    tar -xzf "$TMP_DIR/lazydocker.tar.gz" -C "$TMP_DIR" lazydocker
-    mkdir -p "$LOCAL_BIN"
-    install -m 755 "$TMP_DIR/lazydocker" "$LOCAL_BIN/lazydocker"
-    echo "✅ lazydocker $VERSION installed at $LOCAL_BIN/lazydocker"
+    if curl -fsSL "$URL" -o "$TMP_DIR/lazydocker.tar.gz" &&
+        tar -xzf "$TMP_DIR/lazydocker.tar.gz" -C "$TMP_DIR" lazydocker &&
+        "$TMP_DIR/lazydocker" --version >/dev/null 2>&1; then
+        mkdir -p "$LOCAL_BIN"
+        install -m 755 "$TMP_DIR/lazydocker" "$LOCAL_BIN/lazydocker"
+        echo "✅ lazydocker $VERSION installed at $LOCAL_BIN/lazydocker"
+    elif [[ -x "$LOCAL_BIN/lazydocker" ]]; then
+        echo "⚠️  The download failed; keeping the installed lazydocker."
+    else
+        echo "❌ The lazydocker download failed."
+        exit 1
+    fi
 fi
 
 # lazydocker needs access to Docker; say so if this user doesn't have it
