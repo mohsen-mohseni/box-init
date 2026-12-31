@@ -2,9 +2,14 @@
 set -euo pipefail
 
 # GNOME desktop extensions, installed for the current user only (no sudo) from
-# the official GNOME Extensions API:
-#   * Advanced Alt-Tab Window Switcher (AATWS): Alt+Tab per monitor
-#   * Vitals: CPU, memory, temperature and network speed in the top bar
+# the official GNOME Extensions API. Asks about each one, so every laptop gets
+# only what you want. Extensions already installed are updated without asking.
+#
+#   ./setup.sh          ask for each extension not installed yet; update the rest
+#   ./setup.sh --all    install / update all of them without asking
+#
+# `./install.sh --update` runs this with BOX_INIT_UPDATE=1: it only updates the
+# extensions already installed and never asks.
 
 echo "==> Setting up GNOME desktop extensions..."
 
@@ -13,26 +18,39 @@ if ! command -v gnome-shell >/dev/null 2>&1 || ! command -v gnome-extensions >/d
     exit 0
 fi
 
+INSTALL_ALL=false
+[[ "${1:-}" == "--all" ]] && INSTALL_ALL=true
+UPDATE_ONLY="${BOX_INIT_UPDATE:-0}"
+
+EXT_DIR="$HOME/.local/share/gnome-shell/extensions"
 SHELL_VER=$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)
 TMP_ZIP="$(mktemp --suffix=.zip)"
-trap 'rm -f "$TMP_ZIP"' EXIT
+COMPILED="$(mktemp -d)"
+trap 'rm -rf "$TMP_ZIP" "$COMPILED"' EXIT
 
-# install_extension <id on extensions.gnome.org> <name>; prints the UUID
+# key | extensions.gnome.org id | UUID | name | what it does
+EXTENSIONS=(
+    "aatws|4412|advanced-alt-tab@G-dH.github.com|Advanced Alt-Tab|Alt+Tab shows only the windows of the current monitor"
+    "vitals|1460|Vitals@CoreCoding.com|Vitals|CPU, memory, temperature and network speed in the top bar"
+    "searchlight|5489|search-light@icedman.github.com|Search Light|Spotlight-style search box for apps, files and settings (Super+F)"
+    "gsconnect|1319|gsconnect@andyholmes.github.io|GSConnect|Android phone integration: notifications, shared clipboard, files, SMS (needs the KDE Connect app on the phone)"
+    "blur|3193|blur-my-shell@aunetx|Blur my Shell|Frosted-glass blur behind the top bar, dock and overview"
+    "rounded|7048|rounded-window-corners@fxgn|Rounded Window Corners|Rounded corners on every window"
+)
+
+# install_extension <id> <uuid> <name>
 install_extension() {
-    local id="$1" name="$2" info path uuid
-    echo "==> Querying official GNOME Extensions API: $name (GNOME $SHELL_VER)..." >&2
-    info=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${id}&shell_version=${SHELL_VER}")
+    local id="$1" uuid="$2" name="$3" info path
+    echo "==> Downloading $name for GNOME $SHELL_VER..."
+    info=$(curl -fsSL "https://extensions.gnome.org/extension-info/?pk=${id}&shell_version=${SHELL_VER}") || return 1
     path=$(echo "$info" | grep -oE '"download_url":\s*"[^"]+"' | cut -d'"' -f4)
-    uuid=$(echo "$info" | grep -oE '"uuid":\s*"[^"]+"' | cut -d'"' -f4)
-    if [[ -z "$path" || -z "$uuid" ]]; then
-        echo "❌ Could not find a $name release for GNOME $SHELL_VER." >&2
+    if [[ -z "$path" ]]; then
+        echo "❌ No $name release for GNOME $SHELL_VER."
         return 1
     fi
-    echo "==> Downloading and installing $uuid (Rootless)..." >&2
-    curl -fsSL "https://extensions.gnome.org${path}" -o "$TMP_ZIP"
-    gnome-extensions install --force "$TMP_ZIP" >&2
-    enable_extension "$uuid" >&2
-    echo "$uuid"
+    curl -fsSL "https://extensions.gnome.org${path}" -o "$TMP_ZIP" || return 1
+    gnome-extensions install --force "$TMP_ZIP" || return 1
+    enable_extension "$uuid"
 }
 
 # On Wayland, GNOME only sees a newly installed extension after the next login,
@@ -53,38 +71,104 @@ print(str(items))
     gsettings set org.gnome.shell enabled-extensions "$updated"
 }
 
-FAILED=0
-
-# Alt+Tab per monitor
-if AATWS_UUID=$(install_extension 4412 "Advanced Alt-Tab Window Switcher"); then
-    echo "✅ AATWS installed in ~/.local/share/gnome-shell/extensions/$AATWS_UUID"
-else
-    FAILED=1
-fi
-
-# System monitor in the top bar
-if VITALS_UUID=$(install_extension 1460 "Vitals"); then
-    echo "✅ Vitals installed in ~/.local/share/gnome-shell/extensions/$VITALS_UUID"
-    # Settings. Vitals ships its settings schema uncompiled, so compile a copy
-    # for gsettings (GNOME Shell handles the extension's own copy itself).
-    schemas="$HOME/.local/share/gnome-shell/extensions/$VITALS_UUID/schemas"
-    compiled="$(mktemp -d)"
-    if command -v glib-compile-schemas >/dev/null 2>&1 && glib-compile-schemas --targetdir="$compiled" "$schemas"; then
-        vset() { gsettings --schemadir "$compiled" set org.gnome.shell.extensions.vitals "$1" "$2"; }
-        # Top bar: CPU, memory, hottest temperature sensor, download speed.
-        # Click it for everything else (fans, disks, upload, battery…).
-        vset hot-sensors "['_processor_usage_', '_memory_usage_', '__temperature_max__', '__network-rx_max__']"
-        # Vitals asks an outside website for your public IP every minute by default; don't
-        vset include-public-ip false
-        # Middle of the top bar, next to the clock (0 left, 1 center, 2 right)
-        vset position-in-panel 1
-    else
-        echo "⚠️  Couldn't apply Vitals settings (glib-compile-schemas missing); it uses its defaults." >&2
+# ext_set <uuid> <schema> <key> <value>: change an extension setting. Some
+# extensions ship their settings schema uncompiled, so compile a copy first.
+ext_set() {
+    local uuid="$1" schema="$2" key="$3" value="$4" src="$EXT_DIR/$1/schemas" dir="$COMPILED/$1"
+    if [[ ! -d "$dir" ]]; then
+        mkdir -p "$dir"
+        if [[ -f "$src/gschemas.compiled" ]]; then
+            cp "$src"/* "$dir/"
+        elif ! command -v glib-compile-schemas >/dev/null 2>&1 || ! glib-compile-schemas --targetdir="$dir" "$src"; then
+            echo "⚠️  Couldn't apply settings for $uuid (glib-compile-schemas missing); it uses its defaults."
+            return 0
+        fi
     fi
-    rm -rf "$compiled"
-else
-    FAILED=1
-fi
+    gsettings --schemadir "$dir" set "$schema" "$key" "$value"
+}
 
-echo "ℹ️  On Wayland, log out and log back in once to activate new GNOME extensions."
-exit "$FAILED"
+# Warn if a shortcut is already used by GNOME (so two things don't fight over it)
+warn_if_shortcut_taken() {
+    local accel="$1" what="$2" schema
+    for schema in org.gnome.desktop.wm.keybindings org.gnome.shell.keybindings \
+        org.gnome.mutter.keybindings org.gnome.settings-daemon.plugins.media-keys; do
+        if gsettings list-recursively "$schema" 2>/dev/null | grep -qiF "'$accel'"; then
+            echo "⚠️  $accel ($what) is also used by a GNOME shortcut. Change one of them in Settings → Keyboard."
+            return
+        fi
+    done
+}
+
+# Settings box-init applies (again on every update)
+configure() {
+    local key="$1" uuid="$2"
+    case "$key" in
+        vitals)
+            local s=org.gnome.shell.extensions.vitals
+            # Top bar: CPU, memory, hottest temperature sensor, download speed
+            ext_set "$uuid" "$s" hot-sensors "['_processor_usage_', '_memory_usage_', '__temperature_max__', '__network-rx_max__']"
+            # Vitals asks an outside website for your public IP every minute by default; don't
+            ext_set "$uuid" "$s" include-public-ip false
+            # Middle of the top bar, next to the clock (0 left, 1 center, 2 right)
+            ext_set "$uuid" "$s" position-in-panel 1
+            ;;
+        searchlight)
+            local s=org.gnome.shell.extensions.search-light
+            # No shortcut by default. Super+F: Super+Space switches the keyboard
+            # layout in GNOME, Ctrl+Space is completion in Neovim.
+            ext_set "$uuid" "$s" shortcut-search "['<Super>f']"
+            warn_if_shortcut_taken "<Super>f" "Search Light"
+            ext_set "$uuid" "$s" blur-background false # keep it light: no extra blur pass
+            ;;
+        blur)
+            local s=org.gnome.shell.extensions.blur-my-shell
+            # Light on the GPU: top bar and dock blur the wallpaper once ("static"),
+            # menus too; windows of apps are never blurred (the costly part).
+            ext_set "$uuid" "$s.panel" static-blur true
+            ext_set "$uuid" "$s.dash-to-dock" static-blur true
+            ext_set "$uuid" "$s.popup" static-blur true
+            ext_set "$uuid" "$s.applications" blur false
+            ;;
+        # aatws, gsconnect, rounded: their defaults are already right
+        #   rounded: maximized/fullscreen windows and GNOME's own (already rounded)
+        #   apps are skipped, which keeps it light
+    esac
+}
+
+installed=() skipped=() failed=()
+for entry in "${EXTENSIONS[@]}"; do
+    IFS='|' read -r key id uuid name desc <<<"$entry"
+    if [[ -d "$EXT_DIR/$uuid" ]]; then
+        action="update"
+    elif $INSTALL_ALL; then
+        action="install"
+    elif [[ "$UPDATE_ONLY" == "1" || ! -t 0 ]]; then
+        skipped+=("$name")
+        continue
+    else
+        echo ""
+        read -rp "👉 Install $name? $desc (y/N): " choice
+        if [[ ! "$choice" =~ ^[Yy]$ ]]; then
+            skipped+=("$name")
+            continue
+        fi
+        action="install"
+    fi
+    echo ""
+    [[ "$action" == "update" ]] && echo "🔄 Updating $name..." || echo "📦 Installing $name..."
+    if install_extension "$id" "$uuid" "$name"; then
+        configure "$key" "$uuid"
+        installed+=("$name")
+    else
+        failed+=("$name")
+    fi
+done
+
+echo ""
+[[ ${#installed[@]} -gt 0 ]] && echo "✅ Installed / updated: $(IFS=,; echo "${installed[*]}" | sed 's/,/, /g')"
+[[ ${#skipped[@]} -gt 0 ]] && echo "⏭️  Not installed: $(IFS=,; echo "${skipped[*]}" | sed 's/,/, /g') (run ./desktop-gnome/setup.sh to add them)"
+echo "ℹ️  On Wayland, log out and log back in once to activate newly installed extensions."
+if [[ ${#failed[@]} -gt 0 ]]; then
+    echo "⚠️  Failed: $(IFS=,; echo "${failed[*]}" | sed 's/,/, /g')"
+    exit 1
+fi

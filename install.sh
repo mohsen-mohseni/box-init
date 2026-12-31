@@ -26,7 +26,14 @@ is_installed() {
         vim) [[ -f "$HOME/.vim/colors/molokai.vim" ]] ;;
         neovim) [[ -x "$HOME/.local/nvim/bin/nvim" && -d "${XDG_CONFIG_HOME:-$HOME/.config}/nvim" ]] ;;
         ghostty) [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config" ]] ;;
-        desktop-gnome) [[ -d "$ext/advanced-alt-tab@G-dH.github.com" ]] ;;
+        desktop-gnome)
+            local uuid
+            for uuid in advanced-alt-tab@G-dH.github.com Vitals@CoreCoding.com search-light@icedman.github.com \
+                gsconnect@andyholmes.github.io blur-my-shell@aunetx rounded-window-corners@fxgn; do
+                [[ -d "$ext/$uuid" ]] && return 0
+            done
+            return 1
+            ;;
         clipboard) [[ -d "$ext/clipboard-indicator@tudmotu.com" ]] ;;
         shot) [[ -x "$HOME/.local/bin/shot" ]] ;;
         lazydocker) [[ -x "$HOME/.local/bin/lazydocker" ]] ;;
@@ -103,6 +110,7 @@ update() {
         exit 0
     fi
 
+    export BOX_INIT_UPDATE=1 # module setups: update what is installed, ask nothing
     echo "==> Updating: ${selected[*]}"
     local failed=() mod
     for mod in "${selected[@]}"; do
