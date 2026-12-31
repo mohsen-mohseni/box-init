@@ -52,7 +52,23 @@ update() {
         echo "==> Pulling the latest box-init..."
         local before after
         before="$(git -C "$BASE_DIR" rev-parse HEAD)"
-        if ! git -C "$BASE_DIR" pull --ff-only; then
+        # Pull from the branch's upstream if it has one; otherwise from the same
+        # branch on origin (no need for `git branch --set-upstream-to`)
+        local pull_args=()
+        if ! git -C "$BASE_DIR" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+            local branch
+            branch="$(git -C "$BASE_DIR" branch --show-current)"
+            if [[ -z "$branch" ]]; then
+                echo "❌ box-init is not on a branch (detached HEAD). Run: git -C \"$BASE_DIR\" checkout main"
+                exit 1
+            fi
+            if ! git -C "$BASE_DIR" remote get-url origin >/dev/null 2>&1; then
+                echo "❌ box-init has no 'origin' remote to pull from."
+                exit 1
+            fi
+            pull_args=(origin "$branch")
+        fi
+        if ! git -C "$BASE_DIR" pull --ff-only "${pull_args[@]}"; then
             echo "❌ git pull failed (local changes or a diverged branch?). Fix it, then run again."
             exit 1
         fi
