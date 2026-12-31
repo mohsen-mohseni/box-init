@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# shot: send your latest screenshot(s) from this laptop to the server and copy
+# the server path, ready to paste into Claude (or anything else on the server).
+#
+#   shot          send the newest screenshot
+#   shot 3        send the 3 newest
+#   shot FILE...  send these image files
+#   shot --host   change the server (an SSH host from ~/.ssh/config)
+#
+# Files go to ~/screenshots on the server (never into a repo) with names
+# without spaces; ones older than 7 days are deleted there on each run.
+set -euo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/shot"
+HOST_FILE="$CONFIG_DIR/host"
+REMOTE_DIR="screenshots" # relative to the home folder on the server
+
+ask_host() {
+    mkdir -p "$CONFIG_DIR"
+    read -rp "SSH host of the server (as in ~/.ssh/config): " host
+    [[ -n "$host" ]] || { echo "No host given." >&2; exit 1; }
+    echo "$host" > "$HOST_FILE"
+}
+
+if [[ "${1:-}" == "--host" ]]; then
+    ask_host
+    exit 0
+fi
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+fi
+
+HOST="${SHOT_HOST:-}"
+if [[ -z "$HOST" ]]; then
+    [[ -f "$HOST_FILE" ]] || ask_host
+    HOST="$(cat "$HOST_FILE")"
+fi
+
+# Pick the files
+files=()
+if [[ $# -gt 0 && ! "$1" =~ ^[0-9]+$ ]]; then
+    files=("$@")
+else
+    count="${1:-1}"
+    # GNOME saves screenshots in <Pictures>/Screenshots; the Pictures folder
+    # can have another name (other languages), so ask xdg-user-dir first
+    pictures="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+    [[ -n "$pictures" && "$pictures" != "$HOME" ]] || pictures="$HOME/Pictures"
+    dir=""
+    for d in "$pictures/Screenshots" "$HOME/Pictures/Screenshots" "$pictures"; do
+        if [[ -d "$d" ]]; then dir="$d"; break; fi
+    done
+    [[ -n "$dir" ]] || { echo "No screenshot folder found (looked in $pictures/Screenshots)" >&2; exit 1; }
+    # newest first
+    mapfile -t files < <(find "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
+        -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -n "$count" | cut -f2-)
+    if [[ ${#files[@]} -eq 0 ]]; then
+        echo "No screenshots found in $dir" >&2
+        exit 1
+    fi
+fi
+
+# Upload (one connection), with simple names: shot-20261231-101530.png
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+names=()
+for f in "${files[@]}"; do
+    [[ -f "$f" ]] || { echo "Not a file: $f" >&2; exit 1; }
+    ext="${f##*.}"
+    base="shot-$(date -r "$f" +%Y%m%d-%H%M%S)"
+    name="$base.${ext,,}"
+    n=1
+    while [[ -e "$stage/$name" ]]; do name="$base-$n.${ext,,}"; n=$((n + 1)); done
+    cp "$f" "$stage/$name"
+    names+=("$name")
+done
+
+remote_home="$(ssh "$HOST" "mkdir -p ~/$REMOTE_DIR && find ~/$REMOTE_DIR -type f -mtime +7 -delete; echo \$HOME")"
+scp -q "${names[@]/#/$stage/}" "$HOST:$REMOTE_DIR/"
+
+paths=()
+for name in "${names[@]}"; do
+    paths+=("$remote_home/$REMOTE_DIR/$name")
+done
+text="${paths[*]}"
+
+# Copy to the clipboard: OSC 52 works in Ghostty (and over SSH); wl-copy/xclip if present
+if command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    printf '%s' "$text" | wl-copy
+elif command -v xclip >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+    printf '%s' "$text" | xclip -selection clipboard
+elif [[ -t 1 ]]; then
+    printf '\e]52;c;%s\a' "$(printf '%s' "$text" | base64 | tr -d '\n')"
+fi
+
+for p in "${paths[@]}"; do echo "$p"; done
+echo "📋 Copied. Paste it to Claude."
