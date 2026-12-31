@@ -39,7 +39,7 @@ The same shortcuts as **PyCharm's "Default for GNOME" keymap**, plus `Ctrl + Y` 
 | Next / previous match while typing in the `Ctrl + F` box | `Down` / `Up`, then `Enter` to stay there, `Esc` to go back |
 | Find / replace in project | `Ctrl + Shift + F` / `Ctrl + Shift + R` (also `Space` → `/`) |
 
-Search includes hidden and Git-ignored files (for example folders in `.git/info/exclude`) but skips caches, virtualenvs and build output. Text search matches exactly what you type, like PyCharm, so `search_orders(` works. Inside the search window, `Alt + R` switches to regular expressions, `Alt + H` toggles hidden files and `Alt + I` toggles ignored files.
+Search includes hidden and Git-ignored files (for example folders in `.git/info/exclude`) but skips caches, virtualenvs and build output. Text search matches exactly what you type, like PyCharm, so `search_orders(` works. Inside the search window, `Alt + R` switches to regular expressions, `Alt + H` toggles hidden files and `Alt + I` toggles ignored files. `Enter` right after typing waits until the results for your full text are in, so it never opens a result of the shorter text you had a moment before.
 
 **Search only some files:** after your text, type ` -- ` and a filter (`-g` takes a file pattern; `!` excludes):
 
