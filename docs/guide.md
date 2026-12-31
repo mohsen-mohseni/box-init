@@ -105,7 +105,8 @@ One command per machine, no questions:
 
 * **Download again anyway:** add `--force`, for example `./install.sh --update --force lazydocker`.
 * **When a setup fails:** the other modules still run, and the failed ones are listed at the end.
-* **When the pull fails:** if `git pull` can't fast-forward (local changes or a diverged branch), `--update` stops before running anything.
+* **Offline, or GitHub unreachable:** `--update` warns and continues with the box-init version you already have, so configs are still applied.
+* **Local changes or a diverged branch:** `--update` stops before running anything, so you never get a mix of versions. `git status` shows what's different.
 
 ---
 
@@ -197,7 +198,7 @@ box-init/
 
 | Problem | Fix |
 | :--- | :--- |
-| `--update` says `git pull failed` | You have local changes or a diverged branch. Commit or stash them (`git stash`), then run again |
+| `--update` says `Couldn't fast-forward box-init` | You have local changes or a diverged branch. Commit or stash them (`git stash`), then run again |
 | You want a tool downloaded again even though it's up to date | `./install.sh --update --force <module>` |
 | A GNOME extension doesn't appear after installing | Log out and back in once. Then see [desktop-gnome → Troubleshooting](../desktop-gnome/README.md#️-troubleshooting) |
 | Neovim shortcuts don't work over SSH | Keys are handled by the terminal on your laptop: install the [ghostty](../ghostty) module there and restart Ghostty |
