@@ -239,6 +239,11 @@ Rows starting with **ARC** (*ARC Current*, *ARC Target*, *ARC Maximum*) only app
 
 ---
 
+> **Storage shows "No Data"?** Vitals reads disk space through the *libgtop* library, which some Ubuntu installs don't include. Install it once (this one step needs sudo), then log out and back in:
+> ```bash
+> sudo apt install gir1.2-gtop-2.0
+> ```
+
 ## 🌐 Network
 
 Every network connection on the laptop appears twice: `rx` (incoming, `↓`) and `tx` (outgoing, `↑`). Rows ending in `/s` are **live speeds**; rows in `MB`/`GB` are **totals**.
@@ -287,7 +292,13 @@ The name tells you what kind of connection it is:
 | :--- | :--- | :--- |
 | **Device rx** / **Device tx** | The busiest connection's current download / upload speed | **Device rx is shown in the top bar** (the `✓`). Not a sum: the highest single connection right now |
 | **Boot rx** / **Boot tx** | Total downloaded / uploaded since the laptop was booted, over all connections (except `lo`) | Information: how much data you've used since boot |
-| **Session rx** / **Session tx** | Total downloaded / uploaded since you logged in (since Vitals started) | Same, for this login session only |
+| **Session rx** / **Session tx** | Total downloaded / uploaded since Vitals started counting: normally since you logged in. It starts from zero again when you log out and back in, or when Vitals is turned off and on | How much data you've used today, roughly. Unlike *Boot*, a reboot isn't needed to reset it |
+
+### Why the top bar and the menu show different speeds
+
+* **The top bar shows one connection, not a sum.** It shows *Device rx*: the busiest connection's speed at that moment. With the VPN on, the Wi-Fi (`wlp…`) and the VPN (`cscotun0`) carry the same data, so adding them up would count it twice.
+* **Speeds change every few seconds.** Vitals measures every 5 seconds. The top bar and the menu show the latest measurement, so if you glance at the top bar and open the menu a moment later, you're comparing two different moments (for example 300 B/s, then 744 B/s).
+* **Small numbers are normal when idle.** A few hundred bytes per second is background traffic (chat apps, the VPN's keep-alive). A real download shows KB/s or MB/s.
 
 ### Wi-Fi quality (only on Wi-Fi)
 
@@ -364,4 +375,5 @@ Turn it on with the *GPU* switch in the settings. On most work laptops the graph
 | Downloads slow | Network → *WiFi Signal Level*, *WiFi Link Quality* | Weak Wi-Fi: move closer to the router or use a cable |
 | Can't reach company servers | Network → `cscotun0` rows | The rows disappear when the VPN is disconnected |
 | Disk full errors | Storage → *Free* | Clean Docker (`docker system prune`), `~/.cache`, old downloads |
+| Storage shows "No Data" | — | The libgtop library is missing: `sudo apt install gir1.2-gtop-2.0`, then log out and back in |
 | Battery drains fast | Battery → *Power Rate*, Processor → *Usage* | A busy program, or high screen brightness |

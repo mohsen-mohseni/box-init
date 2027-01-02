@@ -194,6 +194,11 @@ configure() {
     case "$key" in
         vitals)
             local s=org.gnome.shell.extensions.vitals
+            # Vitals reads disk space through libgtop; without it, Storage says "No Data"
+            if ! ls /usr/lib/*/girepository-1.0/GTop-2.0.typelib /usr/lib/girepository-1.0/GTop-2.0.typelib >/dev/null 2>&1; then
+                echo "ℹ️  Vitals: Storage will show \"No Data\" until libgtop is installed (one-time, needs sudo):"
+                echo "     sudo apt install gir1.2-gtop-2.0    (then log out and back in)"
+            fi
             # Top bar: CPU, memory, hottest temperature sensor, download speed
             ext_set "$uuid" "$s" hot-sensors "['_processor_usage_', '_memory_usage_', '__temperature_max__', '__network-rx_max__']"
             # Vitals asks an outside website for your public IP every minute by default; don't

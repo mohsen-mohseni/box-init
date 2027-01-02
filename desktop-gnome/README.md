@@ -30,6 +30,7 @@ Shows CPU use, memory use, the hottest temperature sensor and download speed in 
 
 * box-init settings: those four readings in the top bar, centered, and **no public-IP lookup** (by default Vitals asks an outside website every minute).
 * **What every reading means, in plain terms: [VITALS.md](./VITALS.md).**
+* **Storage shows "No Data"?** Vitals needs the libgtop library for disk readings: `sudo apt install gir1.2-gtop-2.0` (the only step that needs sudo), then log out and back in. Setup reminds you when it's missing.
 * More options: `gnome-extensions prefs Vitals@CoreCoding.com`
 
 ### 🔍 Search Light
